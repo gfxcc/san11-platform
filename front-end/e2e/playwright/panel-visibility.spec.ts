@@ -97,7 +97,11 @@ for (const { role, owner, admin, pending } of roles) {
       ['.admin-workspace', '状态管理', admin && '管理员可见'],
     ]);
     if (admin) {
-      await page.locator('.admin-workspace').getByRole('button', { name: '更多操作' }).click();
+      // The article and comment editors expand above the admin panel as they load.
+      await expect(page.locator('.article-main .ck-editor__editable')).toHaveCount(2);
+      const more = page.locator('.admin-workspace').getByRole('button', { name: '更多操作' });
+      await more.scrollIntoViewIfNeeded();
+      await more.click();
       await expect(page.getByRole('menuitem', { name: '删除文章' })).toBeVisible();
     }
   });
