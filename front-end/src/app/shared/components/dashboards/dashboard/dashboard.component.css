@@ -728,6 +728,21 @@
         gap: 6px;
     }
 
+    .tag-create-field {
+        --mdc-outlined-text-field-container-shape: var(--radius-md);
+        --mat-form-field-container-height: 48px;
+        --mat-form-field-container-vertical-padding: 12px;
+        min-width: 0;
+    }
+
+    :host ::ng-deep .tag-create-field .mat-mdc-text-field-wrapper {
+        border-radius: var(--radius-md);
+    }
+
+    .tag-create-field input {
+        font-size: 16px;
+    }
+
     .tag-filter {
         min-height: 36px;
         min-width: 40px;

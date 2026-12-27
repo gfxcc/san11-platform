@@ -891,15 +891,8 @@ export class PackageDetailComponent implements OnInit, OnDestroy {
   }
 
   private scrollToDescriptionEditor(): void {
-    const descriptionSection = this.descriptionSection?.nativeElement;
-    if (!descriptionSection) {
-      return;
-    }
-
-    const headerOffset = 80;
-    const targetTop = window.scrollY + descriptionSection.getBoundingClientRect().top - headerOffset;
-    window.scrollTo({
-      top: Math.max(0, targetTop),
+    this.descriptionSection?.nativeElement.scrollIntoView({
+      block: 'start',
       behavior: 'smooth',
     });
   }

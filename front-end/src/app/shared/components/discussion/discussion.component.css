@@ -13,7 +13,7 @@
 
 .caption {
     min-height: 72px;
-    scroll-margin-top: 80px;
+    scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
 .caption-compact {

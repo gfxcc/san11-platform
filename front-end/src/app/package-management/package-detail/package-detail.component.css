@@ -977,10 +977,11 @@
 .meta-content {
     margin-top: 22px;
     padding: 0;
-    scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
+.meta-content,
 .screenshot-manager,
+.discussion-panel,
 .version-info {
     scroll-margin-top: calc(var(--header-height) + 16px);
 }
@@ -1126,7 +1127,6 @@
 
 .version-info {
     margin-top: 18px;
-    scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
 .discussion-panel {
