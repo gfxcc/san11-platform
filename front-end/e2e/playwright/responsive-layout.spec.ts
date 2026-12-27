@@ -127,6 +127,40 @@ test.describe('responsive layout', () => {
     });
   }
 
+  test('phone catalog keeps the controls in view and the thumbnail next to the title', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/categories/1');
+    const firstCard = page.locator('app-package-card').first();
+    await expect(firstCard).toBeVisible();
+    await expect(page.locator('.dashboard-sort-option')).toHaveCount(4);
+
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(page.locator('.website-title')).toBeVisible();
+      await expect(page.locator('.search-input')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.dashboard-sort-option').last()).toBeInViewport({ ratio: 1 });
+      const layout = await firstCard.evaluate(card => {
+        const thumb = card.querySelector('.screenshot-frame')!.getBoundingClientRect();
+        const title = card.querySelector('h2')!.getBoundingClientRect();
+        return { thumbRight: thumb.right, titleLeft: title.left, titleRight: title.right };
+      });
+      expect(layout.thumbRight).toBeLessThan(layout.titleLeft);
+      expect(layout.titleRight).toBeLessThanOrEqual(width);
+    }
+
+    await firstCard.click();
+    const primary = page.locator('.resource-summary .download-cta');
+    const collect = page.locator('.resource-summary .collect-action');
+    await expect(primary).toBeVisible();
+    await expect(collect).toBeVisible();
+    const primaryBox = await primary.boundingBox();
+    const collectBox = await collect.boundingBox();
+    expect(primaryBox!.y).toBeCloseTo(collectBox!.y, 0);
+    expect(primaryBox!.height).toBeGreaterThanOrEqual(44);
+    expect(collectBox!.height).toBeGreaterThanOrEqual(44);
+    await expectViewportFit(page, 'mobile resource summary');
+  });
+
   test('discussion thread cards keep clear desktop and phone layouts', async ({ page }) => {
     await page.setViewportSize({ width: 1006, height: 844 });
     await page.goto('/discussion');
