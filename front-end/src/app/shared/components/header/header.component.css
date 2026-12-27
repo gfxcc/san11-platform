@@ -382,54 +382,6 @@ h5 {
     }
 }
 
-@media only screen and (max-width: 500px) {
-    .app-toolbar {
-        height: var(--header-height);
-        align-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 6px 8px;
-        padding: 8px 10px;
-    }
-
-    .brand-button {
-        padding: 4px;
-    }
-
-    .search-bar-container {
-        order: 10;
-        flex: 1 0 100%;
-        width: 100%;
-        max-width: none;
-        margin: 0;
-    }
-
-    .search-input {
-        height: 36px;
-        padding-left: 42px;
-        padding-right: 42px;
-    }
-
-    .search-suggestions {
-        position: fixed;
-        top: calc(var(--header-height) - 2px);
-        right: 8px;
-        left: 8px;
-        max-height: calc(100vh - var(--header-height) - 12px);
-        overflow-y: auto;
-    }
-
-    .signin-button {
-        min-width: 0;
-        padding: 0 8px;
-    }
-
-    .signup-button {
-        min-width: 0;
-        padding: 0 12px;
-    }
-}
-
 .search-suggestions {
     position: absolute;
     top: calc(100% + 8px);
@@ -546,4 +498,119 @@ h5 {
     margin-top: 4px;
     border-top: 1px solid var(--border-color) !important;
     color: var(--primary-strong) !important;
+}
+
+@media (max-width: 40rem) {
+    .search-input {
+        font-size: 16px;
+    }
+
+    .search-suggestions {
+        max-height: calc(100vh - var(--header-height) - 12px);
+        max-height: calc(100dvh - var(--header-height) - 12px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 1rem;
+        line-height: 1.45;
+    }
+
+    .search-suggestion-header {
+        padding-block: 0;
+    }
+
+    .search-suggestion-result,
+    .search-all-results {
+        min-height: 44px;
+        align-items: center;
+    }
+
+    .search-suggestion-result small,
+    .search-suggestion-categories > span {
+        display: none;
+    }
+
+    .search-suggestions mat-icon {
+        grid-row: auto;
+    }
+
+    .search-suggestion-categories {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding-inline: 0;
+    }
+
+    .search-suggestion-header button,
+    .search-suggestion-categories button {
+        min-height: 40px;
+        min-width: 40px;
+        padding: 0 2px;
+    }
+}
+
+@media only screen and (max-width: 31.25rem) {
+    .app-toolbar {
+        align-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 4px 12px;
+    }
+
+    .brand-button {
+        min-width: 0;
+        gap: 7px;
+        padding: 4px 0;
+    }
+
+    .website-title {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 1rem;
+    }
+
+    .brand-mark {
+        flex: none;
+    }
+
+    .app-toolbar > .toolbar-icon {
+        margin-left: -10px;
+    }
+
+    .auth-actions,
+    .control-panel {
+        margin-left: auto;
+        height: auto;
+    }
+
+    .search-bar-container {
+        order: 10;
+        flex: 1 0 100%;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    .search-input {
+        height: 40px;
+        padding-left: 42px;
+        padding-right: 42px;
+    }
+
+    .search-suggestions {
+        top: calc(100% + 6px);
+    }
+
+    .signin-button {
+        min-width: 0;
+        padding: 0 8px;
+    }
+
+    .signup-button {
+        min-width: 0;
+        padding: 0 12px;
+    }
 }

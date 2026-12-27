@@ -787,49 +787,14 @@
 }
 
 @media (max-width: 40rem) {
-    .main {
-        width: 100%;
-        min-height: 0;
-        max-height: none;
-        padding: 0;
-    }
-
-    .resource-breadcrumb {
-        overflow-x: auto;
-        padding-bottom: 4px;
-        white-space: nowrap;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .image-gallery {
-        height: clamp(230px, 68vw, 360px);
-        border-radius: var(--radius-md);
-    }
-
-    .detail-side-rail {
-        grid-template-columns: 1fr;
-    }
-
-    .resource-summary,
-    .screenshot-manager,
     .admin-management {
         padding: 14px;
-    }
-
-    .resource-management-header,
-    .screenshot-manager-header {
-        display: grid;
-        gap: 10px;
     }
 
     .screenshot-manager-actions,
     .package-name-actions {
         flex-wrap: wrap;
         justify-content: stretch;
-    }
-
-    .screenshot-grid {
-        grid-template-columns: minmax(0, 1fr);
     }
 
     .author-workspace-actions {
@@ -1198,37 +1163,134 @@
 }
 
 @media (max-width: 40rem) {
+    .page-wrapper {
+        padding-top: 4px;
+    }
+
+    .resource-breadcrumb {
+        margin-bottom: 6px;
+        gap: 0;
+        font-size: .82rem;
+        white-space: nowrap;
+    }
+
+    .resource-breadcrumb a {
+        flex-shrink: 0;
+        min-height: 40px;
+    }
+
+    .resource-breadcrumb span {
+        display: block;
+    }
+
+    .detail-layout,
     .detail-side-rail {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
     }
 
     .resource-summary {
         grid-row: auto;
+        flex-flow: row wrap;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 14px;
     }
 
+    /* Keep the count by the section heading and wrap long dates independently. */
     .primary-info-render {
+        display: contents;
+    }
+
+    .resource-summary .detail-card-heading {
+        order: -2;
+        margin-right: auto;
+    }
+
+    .primary-info-render .meta-pill {
+        min-height: 20px;
+        gap: 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-size: .8rem;
+        font-weight: 500;
+    }
+
+    .primary-info-render .meta-pill:first-child {
+        order: -1;
+    }
+
+    .resource-summary h1,
+    .package-name-actions,
+    .summary-actions {
+        flex: 0 0 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .resource-summary .title {
+        font-size: 1.45rem;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-actions {
+        grid-template-columns: 1.15fr 1fr;
         gap: 8px;
+        margin-top: 4px;
+    }
+
+    .summary-actions button {
+        padding: 0 8px;
     }
 
     .top-level-buttons {
-        overflow-x: scroll;
-        overflow-y: hidden;
-        justify-content: start;
-        margin-top: 14px;
-        scrollbar-width: none;
+        margin: 0;
     }
 
-    .top-level-buttons::-webkit-scrollbar {
+    :host ::ng-deep .top-level-buttons .feedback-card-container {
+        --feedback-button-height: 40px;
+        --segmented-padding: 2px;
+    }
+
+    .summary-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 0 auto;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .summary-tags mat-chip-listbox {
+        min-width: 0;
+    }
+
+    .summary-tags:has(.summary-tag-select) {
+        flex-basis: 100%;
+    }
+
+    .summary-tags:has(.summary-tag-select) mat-chip-listbox {
+        --mdc-chip-container-height: 40px;
+    }
+
+    /* A single image needs no thumbnail rail. */
+    :host ::ng-deep .image-gallery gallery-thumbs:has(gallery-thumb:only-child) {
         display: none;
     }
 
     .image-gallery {
-        height: 320px;
+        height: clamp(176px, 52vw, 300px);
         border-radius: 14px;
     }
 
-    .resource-summary {
-        padding: 16px;
+    .meta-content,
+    .version-info,
+    .discussion-panel {
+        margin-top: 12px;
     }
 
     .screenshot-manager {
@@ -1243,6 +1305,7 @@
 
     .resource-management-header {
         display: grid;
+        gap: 10px;
         align-items: flex-start;
     }
 
@@ -1260,15 +1323,15 @@
     }
 
     .screenshot-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .detail-section-header {
-        padding: 0 16px;
+        padding: 10px 14px;
     }
 
     .description-layout {
-        padding: 14px 16px 16px;
+        padding: 12px 14px;
     }
 
 }
