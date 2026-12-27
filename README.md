@@ -28,6 +28,10 @@ make deploy-prod
 # Development
 
 ## Start backend & frontend
+
+Use Docker Compose v2.24.4 or newer for `!override` in `compose.dev.yaml`.
+The development frontend runs at http://localhost:4200 and uses Envoy on port 8091.
+
 ```sh
 cd san11-platform
 
