@@ -178,7 +178,7 @@
     font-weight: 750;
 }
 
-@media (max-width: 40rem) {
+@container version-panel (max-width: 640px) {
     :host {
         display: block;
     }
@@ -237,7 +237,7 @@
     }
 }
 
-@media (max-width: 22.5rem) {
+@container version-panel (max-width: 336px) {
     .recommended-meta {
         gap: 6px;
     }
