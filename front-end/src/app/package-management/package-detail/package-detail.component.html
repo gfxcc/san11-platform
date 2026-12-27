@@ -22,16 +22,10 @@
                 </section>
 
                 <section *ngIf="isAuthor()" #screenshotsSection
-                    class="screenshot-manager permission-surface permission-author-surface surface-panel app-detail-section">
+                    class="screenshot-manager surface-panel app-detail-section">
                     <div class="screenshot-manager-header">
                         <div class="detail-card-heading">
-                            <div class="detail-card-title-row">
-                                <h2 class="detail-card-title">截图管理</h2>
-                                <span class="permission-badge permission-badge-author">
-                                    <mat-icon>edit</mat-icon>
-                                    作者可见
-                                </span>
-                            </div>
+                            <app-panel-heading heading="截图管理" audience="author" />
                             <p>第一张截图会作为资源封面。可批量上传、调整展示顺序或删除截图。</p>
                         </div>
                         <div class="screenshot-manager-actions">
@@ -173,21 +167,19 @@
                 <section *ngIf="isAuthor() || isAdmin()"
                     class="resource-status-card surface-panel app-detail-section"
                     [ngClass]="'resource-status-' + resourceStatus.tone">
+                    <app-panel-heading heading="内部状态" audience="authorOrAdmin" />
                     <div class="resource-status-icon">
                         <mat-icon>{{resourceStatus.icon}}</mat-icon>
                     </div>
                     <div class="resource-status-copy">
-                        <span>内部状态</span>
                         <strong>{{resourceStatus.label}}</strong>
                         <p *ngIf="!isAdmin() || resourceStatus.tone !== 'review'">{{resourceStatus.description}}</p>
                     </div>
                     <section *ngIf="isAdmin() && resourceStatus.tone === 'review'"
                         class="auto-review-widget" aria-label="自动审批状态">
-                        <div class="auto-review-header">
-                            <h3>自动审批</h3>
-                            <app-auto-review-badge [review]="package.autoReview"
-                                [unavailable]="reviewRefreshFailed"></app-auto-review-badge>
-                        </div>
+                        <app-panel-heading heading="自动审批" [level]="3" audience="admin" />
+                        <app-auto-review-badge [review]="package.autoReview"
+                            [unavailable]="reviewRefreshFailed"></app-auto-review-badge>
                         <p [class.review-countdown]="!reviewRefreshFailed && package.autoReview?.enabled && package.autoReview?.hasVersion && package.autoReview?.eligibleAt && package.autoReview?.remainingMinutes">
                             {{reviewRefreshFailed ? '正在重试，请稍后查看。' : reviewDescription(package.autoReview)}}
                         </p>
@@ -202,9 +194,7 @@
 
                 <section class="resource-summary surface-panel app-detail-section">
                     <div class="detail-card-heading">
-                        <div class="detail-card-title-row">
-                            <h2 class="detail-card-title">资源详情</h2>
-                        </div>
+                        <app-panel-heading heading="资源详情" />
                     </div>
                     <h1>
                         <span *ngIf="!isAuthor()" #packageNameTitle class="title">
@@ -283,13 +273,10 @@
                 </section>
 
                 <section *ngIf="isAuthor()"
-                    class="maintenance-card permission-surface permission-author-surface surface-panel app-detail-section">
+                    class="maintenance-card surface-panel app-detail-section">
                     <div class="detail-card-heading">
-                        <div class="detail-card-title-row">
-                            <h2 class="detail-card-title">资源健康度</h2>
-                            <span class="maintenance-score">{{maintenanceHealthText}}</span>
-                        </div>
-                        <p>优先补齐会影响用户判断和下载信心的内容。</p>
+                        <app-panel-heading heading="资源健康度" audience="author" />
+                        <p>{{maintenanceHealthText}}</p>
                     </div>
                     <div class="maintenance-list">
                         <div *ngFor="let item of maintenanceItems" class="maintenance-item"
@@ -301,15 +288,9 @@
                 </section>
 
                 <section *ngIf="isAuthor()"
-                    class="author-workspace role-workspace permission-surface permission-author-surface surface-panel app-detail-section">
+                    class="author-workspace role-workspace surface-panel app-detail-section">
                     <div class="detail-card-heading">
-                        <div class="detail-card-title-row">
-                            <h2 class="detail-card-title">作者工具</h2>
-                            <span class="permission-badge permission-badge-author">
-                                <mat-icon>edit</mat-icon>
-                                作者可见
-                            </span>
-                        </div>
+                        <app-panel-heading heading="作者工具" audience="author" />
                         <p>维护资源内容并发布更新。</p>
                     </div>
                     <div class="author-workspace-actions">
@@ -343,15 +324,9 @@
                 </section>
 
                 <section *ngIf="isAdmin()"
-                    class="admin-management role-workspace permission-surface permission-admin-surface surface-panel app-detail-section">
+                    class="admin-management role-workspace surface-panel app-detail-section">
                     <div class="detail-card-heading">
-                        <div class="detail-card-title-row">
-                            <h2 class="detail-card-title">状态管理</h2>
-                            <span class="permission-badge permission-badge-admin">
-                                <mat-icon>admin_panel_settings</mat-icon>
-                                管理员可见
-                            </span>
-                        </div>
+                        <app-panel-heading heading="状态管理" audience="admin" />
                         <p>处理审核、可见性和紧急下架。资源内容由作者维护。</p>
                     </div>
                     <div class="resource-management-quick-actions">

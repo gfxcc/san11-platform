@@ -27,6 +27,7 @@ import { FeedbackCardComponent } from './components/feedback-card/feedback-card.
 import { HeaderComponent } from './components/header/header.component';
 import { NotificationCardComponent } from './components/notification-card/notification-card.component';
 import { DeleteDialog, PackageCardComponent } from './components/package-card/package-card.component';
+import { PanelHeadingComponent } from './components/panel-heading/panel-heading.component';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
 import { SidenavService } from './components/sidebar/sidenav.service';
 import { TextInputDialogComponent } from './components/text-input-dialog/text-input-dialog.component';
@@ -55,6 +56,7 @@ import { FullUrlPipe } from './pipes/full-url.pipe';
     DashboardComponent,
     MessageBoardComponent,
     PackageCardComponent,
+    PanelHeadingComponent,
     DeleteDialog,
     FeedbackCardComponent,
   ],
@@ -85,6 +87,7 @@ import { FullUrlPipe } from './pipes/full-url.pipe';
     DashboardComponent,
     MessageBoardComponent,
     PackageCardComponent,
+    PanelHeadingComponent,
     UserCardComponent,
     DeleteDialog,
     FeedbackCardComponent,

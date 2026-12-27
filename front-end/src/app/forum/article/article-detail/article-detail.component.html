@@ -52,26 +52,20 @@
         <aside class="article-side-rail">
             <section *ngIf="isAdmin() || isAuthor()" class="article-status-card surface-panel app-detail-section"
                 [ngClass]="'article-status-' + getArticleStatusTone()">
+                <app-panel-heading heading="内部状态" audience="authorOrAdmin" />
                 <span class="article-status-icon">
                     <mat-icon>{{getArticleStatusIcon()}}</mat-icon>
                 </span>
                 <div class="article-status-copy">
-                    <span>内部状态</span>
                     <strong>{{getArticleStatusLabel()}}</strong>
                     <p>{{getArticleStatusDescription()}}</p>
                 </div>
             </section>
 
             <section *ngIf="isAuthor()"
-                class="author-workspace role-workspace permission-surface permission-author-surface surface-panel app-detail-section">
+                class="author-workspace role-workspace surface-panel app-detail-section">
                 <div class="detail-card-heading">
-                    <div class="detail-card-title-row">
-                        <h2 class="detail-card-title">作者工具</h2>
-                        <span class="permission-badge permission-badge-author">
-                            <mat-icon>edit</mat-icon>
-                            作者可见
-                        </span>
-                    </div>
+                    <app-panel-heading heading="作者工具" audience="author" />
                     <p>控制编辑模式；标题也可以在主栏直接点击修改。</p>
                 </div>
 
@@ -95,15 +89,9 @@
             </section>
 
             <section *ngIf="isAdmin()"
-                class="admin-workspace role-workspace permission-surface permission-admin-surface surface-panel app-detail-section">
+                class="admin-workspace role-workspace surface-panel app-detail-section">
                 <div class="detail-card-heading">
-                    <div class="detail-card-title-row">
-                        <h2 class="detail-card-title">状态管理</h2>
-                        <span class="permission-badge permission-badge-admin">
-                            <mat-icon>admin_panel_settings</mat-icon>
-                            管理员可见
-                        </span>
-                    </div>
+                    <app-panel-heading heading="状态管理" audience="admin" />
                     <p>处理文章公开状态和删除操作。正文内容由作者维护。</p>
                 </div>
 
@@ -128,7 +116,7 @@
             </section>
 
             <section class="article-summary surface-panel app-detail-section">
-                <h2>文章详情</h2>
+                <app-panel-heading heading="文章详情" />
                 <div class="summary-author">
                     <img [src]="this.user?.imageUrl | fullUrl : '128_128'" width="40" height="40" class="summary-avatar"
                         [alt]="user?.username || '作者头像'">
