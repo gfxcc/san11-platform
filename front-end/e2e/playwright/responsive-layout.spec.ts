@@ -16,6 +16,12 @@ const viewports = [
   { name: 'tablet', width: 768, height: 1024 },
 ];
 
+function seedAdminUi(): void {
+  localStorage.setItem('userId', '1');
+  localStorage.setItem('username', 'admin');
+  localStorage.setItem('userType', 'ADMIN');
+}
+
 async function expectViewportFit(page: Page, label: string): Promise<void> {
   const metrics = await page.evaluate(() => {
     const viewportWidth = document.documentElement.clientWidth;
@@ -159,6 +165,58 @@ test.describe('responsive layout', () => {
     expect(primaryBox!.height).toBeGreaterThanOrEqual(44);
     expect(collectBox!.height).toBeGreaterThanOrEqual(44);
     await expectViewportFit(page, 'mobile resource summary');
+  });
+
+  test('signed-in mobile catalog keeps search and tag creation clear of the loading bar', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(seedAdminUi);
+
+    // Hold both requests so even a fast backend renders the initial, tag-free loading state.
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/san11_platform.San11Platform/{ListPackages,ListTags}', async route => {
+      await pending;
+      await route.fallback();
+    });
+    try {
+      await page.goto('/categories/1', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('.control-panel')).toBeVisible();
+      await expect(page.locator('.resource-grid-skeleton')).toBeVisible();
+      await expect(page.locator('app-header mat-progress-bar')).toBeVisible();
+      const tagInput = page.locator('.tag-create-field input');
+      await expect(tagInput).toBeEditable();
+      await page.evaluate(() => document.fonts.ready);
+
+      for (const width of [390, 320, 501]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expect(page.locator('.search-input')).toBeInViewport({ ratio: 1 });
+        await expect(tagInput).toBeInViewport({ ratio: 1 });
+        const layout = await page.evaluate(() => {
+          const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+          const toolbar = box('.app-toolbar');
+          const search = box('.search-input');
+          const bar = box('app-header mat-progress-bar');
+          const field = box('.tag-create-field');
+          return {
+            searchTop: search.top,
+            searchBottom: search.bottom,
+            toolbarBottom: toolbar.bottom,
+            barTop: bar.top,
+            barBottom: bar.bottom,
+            fieldTop: field.top,
+            fieldWidth: field.width,
+            catalogWidth: box('.catalog-command').width,
+          };
+        });
+        expect(layout.searchTop).toBeGreaterThanOrEqual(0);
+        expect(layout.searchBottom).toBeLessThanOrEqual(layout.barTop);
+        expect(Math.abs(layout.barTop - layout.toolbarBottom)).toBeLessThanOrEqual(4);
+        expect(layout.fieldTop).toBeGreaterThanOrEqual(layout.barBottom);
+        expect(layout.fieldWidth).toBeGreaterThanOrEqual(layout.catalogWidth - 2);
+      }
+    } finally {
+      release();
+    }
   });
 
   test('discussion thread cards keep clear desktop and phone layouts', async ({ page }) => {
@@ -494,11 +552,7 @@ test.describe('responsive layout', () => {
 
   test('mobile drawer keeps admin navigation reachable without visible scrollbar', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 640 });
-    await page.addInitScript(() => {
-      localStorage.setItem('userId', '1');
-      localStorage.setItem('username', 'admin');
-      localStorage.setItem('userType', 'ADMIN');
-    });
+    await page.addInitScript(seedAdminUi);
     await page.goto('/admin-message-board');
     await page.locator('app-root').waitFor({ state: 'visible' });
 
