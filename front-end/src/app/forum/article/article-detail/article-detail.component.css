@@ -283,6 +283,10 @@
     border-color: rgba(100, 116, 139, .22);
 }
 
+.article-status-card > app-panel-heading {
+    grid-column: 1 / -1;
+}
+
 .article-status-icon {
     display: inline-flex;
     width: 38px;
@@ -302,14 +306,9 @@
 
 .article-status-copy {
     display: grid;
+    align-self: center;
     gap: 2px;
     min-width: 0;
-}
-
-.article-status-copy span {
-    color: var(--text-subtle);
-    font-size: .72rem;
-    font-weight: 800;
 }
 
 .article-status-copy strong {
@@ -360,38 +359,6 @@
     color: var(--accent-color);
 }
 
-.permission-surface {
-    position: relative;
-    overflow: hidden;
-}
-
-.permission-surface::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 4px;
-}
-
-.permission-author-surface {
-    border-color: rgba(37, 99, 235, .24);
-    background: linear-gradient(145deg, rgba(37, 99, 235, .065), rgba(255, 255, 255, .96) 42%);
-}
-
-.permission-author-surface::before {
-    background: var(--primary-color);
-}
-
-.permission-admin-surface {
-    border-color: rgba(124, 58, 237, .25);
-    background: linear-gradient(145deg, rgba(124, 58, 237, .075), rgba(255, 255, 255, .96) 48%);
-}
-
-.permission-admin-surface::before {
-    background: #7c3aed;
-}
-
 .role-workspace,
 .article-summary {
     display: grid;
@@ -405,60 +372,11 @@
     min-width: 0;
 }
 
-.detail-card-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    min-width: 0;
-}
-
-.detail-card-title,
-.article-summary h2 {
-    margin: 0;
-    color: var(--primary-strong);
-    font-size: 1.05rem;
-    line-height: 1.35;
-    font-weight: 850;
-}
-
 .detail-card-heading p {
     margin: 0;
     color: var(--text-muted);
     font-size: .9rem;
     line-height: 1.5;
-}
-
-.permission-admin-surface .detail-card-title {
-    color: #6d28d9;
-}
-
-.permission-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 22px;
-    padding: 0 8px;
-    border-radius: 999px;
-    font-size: .72rem;
-    font-weight: 850;
-    white-space: nowrap;
-}
-
-.permission-badge mat-icon {
-    width: 14px;
-    height: 14px;
-    font-size: 14px;
-}
-
-.permission-badge-author {
-    background: rgba(37, 99, 235, .11);
-    color: var(--primary-strong);
-}
-
-.permission-badge-admin {
-    background: rgba(124, 58, 237, .12);
-    color: #6d28d9;
 }
 
 .rail-action-grid,

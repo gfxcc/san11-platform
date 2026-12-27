@@ -8,6 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { ButtonModule } from 'primeng/button';
 import { DataViewModule } from 'primeng/dataview';
@@ -41,6 +42,7 @@ import { GeneralDiscussionComponent } from './general-discussion/general-discuss
     InputTextModule,
     ButtonModule,
     MatInputModule,
+    MatMenuModule,
     MatIconModule,
     MatBadgeModule,
     MatButtonModule,
