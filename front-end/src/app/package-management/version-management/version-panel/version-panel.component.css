@@ -72,8 +72,8 @@
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         gap: 10px;
-        min-height: 0;
-        padding: 0 14px;
+        min-height: var(--detail-header-min-height);
+        padding: var(--detail-header-padding);
     }
 
     .head .example-spacer {
@@ -84,16 +84,13 @@
         gap: 8px;
     }
 
-    .update-button {
+    .head > .update-button {
         min-width: 40px;
         padding: 0;
+        font-size: 0;
     }
 
     .update-button mat-icon {
         margin: 0;
-    }
-
-    .update-button {
-        font-size: 0;
     }
 }

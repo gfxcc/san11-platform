@@ -202,9 +202,18 @@
     }
 
     .recommended-version {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
         margin: 14px;
         padding: 14px;
+    }
+
+    .recommended-version h3 {
+        overflow-wrap: anywhere;
+    }
+
+    .history-header {
+        padding-inline: 14px;
     }
 
     .recommended-actions {
@@ -225,5 +234,17 @@
     .row-menu-button {
         min-width: 0;
         padding: 0 10px;
+    }
+}
+
+@media (max-width: 22.5rem) {
+    .recommended-meta {
+        gap: 6px;
+    }
+
+    .recommended-meta .meta-pill {
+        padding: 0 5px;
+        gap: 4px;
+        font-size: .8rem;
     }
 }

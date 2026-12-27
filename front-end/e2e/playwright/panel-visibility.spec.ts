@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { Timestamp } from '@ngx-grpc/well-known-types';
-import { Article, Package, ResourceState, User } from '../../src/proto/san11-platform.pb';
+import { Article, ListBinariesResponse, Package, ResourceState, User } from '../../src/proto/san11-platform.pb';
 
 // gRPC-Web text encodes a length-prefixed protobuf and an end-of-stream trailer.
 function grpcResponse(bytes: Uint8Array) {
@@ -16,7 +16,7 @@ function grpcResponse(bytes: Uint8Array) {
   ]).toString('base64');
 }
 
-async function mockResources(page: Page, pending: boolean) {
+async function mockResources(page: Page, pending: boolean, versions?: ListBinariesResponse) {
   const authorId = '71';
   const replies: Record<string, Uint8Array> = {
     GetPackage: new Package({
@@ -28,6 +28,7 @@ async function mockResources(page: Page, pending: boolean) {
       updateTime: Timestamp.fromDate(new Date()),
     }).serializeBinary(),
     GetUser: new User({ name: 'users/71', userId: authorId, username: '作者' }).serializeBinary(),
+    ListBinaries: versions?.serializeBinary() ?? new Uint8Array(),
   };
 
   await page.route('**/san11_platform.San11Platform/*', route => {
@@ -40,6 +41,34 @@ async function mockResources(page: Page, pending: boolean) {
     });
   });
 }
+
+test('phone version summary has breathing room and even gaps to adjacent panels', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 800 });
+  await mockResources(page, false, new ListBinariesResponse({
+    binaries: [{
+      name: 'categories/1/packages/9/binaries/1', tag: 'SIRE 2',
+      version: { major: '1', minor: '0', patch: '0' }, size: '8.16 MB', downloadCount: '2642',
+    }],
+  }));
+  await page.goto('/categories/1/packages/9', { waitUntil: 'domcontentloaded' });
+  const summary = page.locator('.version-summary-pill');
+  await expect(summary).toBeVisible();
+  const spacing = await summary.evaluate(pill => {
+    const badge = pill.getBoundingClientRect();
+    const header = pill.closest('.app-section-header')!.getBoundingClientRect();
+    const panel = pill.closest('#versions')!.getBoundingClientRect();
+    const intro = document.querySelector('.meta-content')!.getBoundingClientRect();
+    const discussion = document.querySelector('#discussion .app-list-panel')!.getBoundingClientRect();
+    return {
+      top: badge.top - header.top, bottom: header.bottom - badge.bottom,
+      before: panel.top - intro.bottom, after: discussion.top - panel.bottom,
+    };
+  });
+  expect(Math.min(spacing.top, spacing.bottom)).toBeGreaterThanOrEqual(10);
+  expect(Math.abs(spacing.top - spacing.bottom)).toBeLessThanOrEqual(2);
+  expect(spacing.before).toBeGreaterThanOrEqual(10);
+  expect(Math.abs(spacing.before - spacing.after)).toBeLessThanOrEqual(1);
+});
 
 const roles = [
   { role: 'guest', owner: false, admin: false, pending: false },

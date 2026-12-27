@@ -85,12 +85,17 @@ mat-paginator {
         padding: .75rem 0 1.5rem;
     }
 
+    /* The package detail page already spaces adjacent panels. */
+    :host(.discussion-section) .main-container {
+        padding-top: 0;
+    }
+
     .caption {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        min-height: 58px;
-        padding: 12px 14px;
+        min-height: var(--detail-header-min-height, 58px);
+        padding: var(--detail-header-padding, 12px 14px);
     }
 
     .caption-compact {

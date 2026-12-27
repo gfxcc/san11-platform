@@ -1194,6 +1194,11 @@
         border-radius: 14px;
     }
 
+    .detail-main {
+        --detail-header-min-height: 58px;
+        --detail-header-padding: 8px 14px;
+    }
+
     .meta-content,
     .version-info,
     .discussion-panel {
@@ -1234,7 +1239,8 @@
     }
 
     .detail-section-header {
-        padding: 10px 14px;
+        min-height: var(--detail-header-min-height);
+        padding: var(--detail-header-padding);
     }
 
     .description-layout {
