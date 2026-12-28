@@ -83,10 +83,10 @@ npx playwright install --with-deps chromium
 PLAYWRIGHT_SERVE_FRONTEND=1 npm run e2e:playwright
 ```
 
-The production VM still builds locally. `make deploy-prod` finishes building
-before it stops the running containers. It then restarts the stack and GitHub
-checks the public frontend and API. A restart still interrupts service. The
-Compose volume for Caddy certificates must be preserved.
+The production VM stages the exact tested commit while Caddy and PostgreSQL
+stay online. The [release runbook](playbook/releases.md) covers the Docker
+requirements, health checks, rollback and maintenance path. `make deploy-prod`
+is for initial installation or planned maintenance and interrupts service.
 
 Configure these GitHub repository secrets before enabling production deploys:
 

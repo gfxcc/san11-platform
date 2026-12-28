@@ -116,6 +116,9 @@ up-prod:
 
 .PHONY: down-prod
 down-prod:
+	@if [ -d .git/releases/blue ] || [ -d .git/releases/green ] || [ -f .git/releases/pending.json ]; then \
+		flock -n .git/release.lock python3 scripts/release.py maintenance "$$(git rev-parse HEAD)" || exit 1; \
+	fi
 	docker compose -f compose.yaml -f compose.prod.yaml down
 
 .PHONY: deploy-prod
