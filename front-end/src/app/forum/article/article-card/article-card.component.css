@@ -2,11 +2,6 @@
     display: grid;
     grid-template-columns: minmax(148px, 220px) minmax(0, 1fr);
     min-height: 168px;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
     transition:
         border-color var(--animation-duration) var(--animation-timing-curve),
         box-shadow var(--animation-duration) var(--animation-timing-curve),

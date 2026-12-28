@@ -320,20 +320,6 @@
     pointer-events: none;
 }
 
-.package-card-skeleton {
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-}
-
-.skeleton-media {
-    height: 198px;
-    background: var(--surface-muted);
-}
-
 .skeleton-content {
     padding: 16px 16px 18px;
 }
@@ -411,30 +397,8 @@
     width: 82px;
 }
 
-.skeleton-pulse {
-    background:
-        linear-gradient(90deg, rgba(226, 232, 240, .55) 0%, rgba(241, 245, 249, .96) 42%, rgba(226, 232, 240, .55) 82%),
-        var(--surface-muted);
-    background-size: 220% 100%;
-    animation: dashboardSkeletonShimmer 1.25s ease-in-out infinite;
-}
-
-@keyframes dashboardSkeletonShimmer {
-    0% {
-        background-position: 120% 0;
-    }
-
-    100% {
-        background-position: -120% 0;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .module {
-        animation: none;
-    }
-
-    .skeleton-pulse {
         animation: none;
     }
 }
@@ -764,20 +728,6 @@
     .resource-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 10px;
-    }
-
-    .package-card-skeleton {
-        display: grid;
-        grid-template-columns: clamp(76px, 21vw, 88px) minmax(0, 1fr);
-        align-items: center;
-        padding: 10px;
-        gap: 12px;
-    }
-
-    .skeleton-media {
-        height: auto;
-        aspect-ratio: 1;
-        border-radius: var(--radius-sm);
     }
 
     .skeleton-content {

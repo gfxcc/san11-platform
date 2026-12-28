@@ -1,4 +1,5 @@
-import { Component, HostListener, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
+import type { MatSidenavContainer } from '@angular/material/sidenav';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSidenav } from '@angular/material/sidenav';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
@@ -12,7 +13,10 @@ type UiStyle = 'clean' | 'flat' | 'crystal';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent {
+export class AppComponent implements AfterViewInit {
+  private readonly destroyRef = inject(DestroyRef);
+  @ViewChild('sidenavContainer') private container: MatSidenavContainer;
+  @ViewChild('sidenav', { read: ElementRef }) private drawer: ElementRef<HTMLElement>;
   @ViewChild('sidenav', { static: true }) public sidenav: MatSidenav;
 
   globalLoading
@@ -35,6 +39,18 @@ export class AppComponent {
     this.syncLayoutWithViewport();
     this.applyUiStyle();
     this.watchRouterScroll();
+  }
+
+  ngAfterViewInit(): void {
+    // On a cold load Material can measure the unstyled drawer as the whole
+    // viewport. Recalculate on actual size changes, not on every change detection.
+    const observer = new ResizeObserver(() => {
+      if (this.sidenav.opened && this.sidenav.mode === 'side') {
+        this.container.updateContentMargins();
+      }
+    });
+    observer.observe(this.drawer.nativeElement);
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
   private applyUiStyle(): void {

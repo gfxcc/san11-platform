@@ -25,18 +25,6 @@
     font-weight: 750;
 }
 
-.head {
-    min-height: var(--detail-header-min-height, 58px);
-    padding: var(--detail-header-padding, 8px 18px);
-}
-
-.head > .update-button {
-    border-radius: 999px;
-    min-height: 40px;
-    padding: 0 18px;
-    font-weight: 800;
-}
-
 .section-title {
     display: inline-flex;
     align-items: center;
@@ -74,24 +62,12 @@
 }
 
 @container version-panel (max-width: 640px) {
-    .head {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 10px;
-        padding-inline: 14px;
-    }
-
-    .head .example-spacer {
-        display: none;
-    }
-
     .section-title {
         gap: 8px;
     }
 
     .head > .update-button {
-        min-width: 40px;
+        min-width: var(--ui-control-height);
         padding: 0;
         font-size: 0;
     }

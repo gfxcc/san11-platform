@@ -83,6 +83,7 @@ export class PackageDetailComponent implements OnInit, OnDestroy {
   screenshotUploadStatus = '';
 
   private readonly destroyRef = inject(DestroyRef);
+  private descriptionResizeObserver?: ResizeObserver;
   private descriptionOverflowTimer: ReturnType<typeof setTimeout> | undefined;
   private discussionScrollTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -139,6 +140,7 @@ export class PackageDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.descriptionResizeObserver?.disconnect();
     this.clearDescriptionOverflowTimer();
     clearTimeout(this.discussionScrollTimer);
   }
@@ -154,11 +156,6 @@ export class PackageDetailComponent implements OnInit, OnDestroy {
 
     event.preventDefault();
     this.onUpdateDesc();
-  }
-
-  @HostListener('window:resize')
-  onWindowResize(): void {
-    this.scheduleDescriptionOverflowCheck();
   }
 
   // Template state
@@ -313,6 +310,11 @@ export class PackageDetailComponent implements OnInit, OnDestroy {
 
   onDescriptionEditorReady(editor): void {
     this.editorService.onReady(editor);
+    // The drawer can resize this column after the window resize event. Watch
+    // the content itself so late images and fonts also update the expand action.
+    this.descriptionResizeObserver?.disconnect();
+    this.descriptionResizeObserver = new ResizeObserver(() => this.scheduleDescriptionOverflowCheck());
+    this.descriptionResizeObserver.observe(editor.ui.getEditableElement());
     this.scheduleDescriptionOverflowCheck();
   }
 

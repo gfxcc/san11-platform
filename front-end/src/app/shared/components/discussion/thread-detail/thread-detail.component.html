@@ -1,5 +1,5 @@
 <div class="page-wrapper thread-page-wrapper">
-    <div class="page-content thread-page-content">
+    <div class="page-content thread-page-content app-panel-stack">
         <nav class="thread-breadcrumb" aria-label="讨论导航">
             <a routerLink="/">
                 <mat-icon>home</mat-icon>
@@ -20,7 +20,7 @@
             <span aria-current="page">{{this.thread.subject}}</span>
         </nav>
 
-        <article class="thread-panel surface-panel app-detail-section">
+        <article class="thread-panel app-detail-section">
             <header class="thread-header app-detail-header">
                 <div class="thread-title-block">
                     <div class="panel-title app-section-title">讨论</div>
@@ -110,9 +110,9 @@
             </section>
         </article>
 
-        <section class="comments-panel surface-panel app-detail-section">
+        <section class="comments-panel app-detail-section">
             <div class="comments-header app-section-header">
-                <h2 class="app-section-title">评论</h2>
+                <app-panel-heading heading="评论" />
             </div>
             <app-comment-board [parent]="this.thread.name" [resourceOwnerId]="this.thread.authorId"
                 commentsOrder="create_time"></app-comment-board>

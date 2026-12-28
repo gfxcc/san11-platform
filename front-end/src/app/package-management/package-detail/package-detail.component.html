@@ -12,7 +12,7 @@
         </nav>
 
         <div class="detail-layout">
-            <main class="detail-main">
+            <main class="detail-main app-panel-stack">
                 <section class="resource-hero">
                     <div class="image-gallery">
                         <gallery class="gallery" [items]="images" [thumb]="true" thumbPosition="left" thumbMode="free"
@@ -22,9 +22,9 @@
                 </section>
 
                 <section *ngIf="isAuthor()" #screenshotsSection
-                    class="screenshot-manager surface-panel app-detail-section">
+                    class="screenshot-manager app-detail-section">
                     <div class="screenshot-manager-header">
-                        <div class="detail-card-heading">
+                        <div class="app-card-heading">
                             <app-panel-heading heading="截图管理" audience="author" />
                             <p>第一张截图会作为资源封面。可批量上传、调整展示顺序或删除截图。</p>
                         </div>
@@ -100,9 +100,9 @@
                     </ng-template>
                 </section>
 
-                <section #descriptionSection class="meta-content surface-panel app-detail-section">
+                <section #descriptionSection class="meta-content app-detail-section">
                     <div class="detail-section-header app-section-header">
-                        <h2 class="app-section-title">资源介绍</h2>
+                        <app-panel-heading heading="资源介绍" />
                         <button *ngIf="isAuthor() && !descriptionEditing" mat-stroked-button
                             class="action-button action-secondary" type="button"
                             (click)="startDescriptionEdit()">
@@ -153,7 +153,7 @@
                     </div>
                 </section>
 
-                <section class="version-info show-border-dev app-detail-section" id="versions" #versionsSection>
+                <section class="version-info app-detail-section" id="versions" #versionsSection>
                     <app-version-panel [package]="this.package" (downloadEvent)="onChildDownload($event)">
                     </app-version-panel>
                 </section>
@@ -163,15 +163,15 @@
                 </section>
             </main>
 
-            <aside class="detail-side-rail">
+            <aside class="detail-side-rail app-panel-stack">
                 <section *ngIf="isAuthor() || isAdmin()"
-                    class="resource-status-card surface-panel app-detail-section"
-                    [ngClass]="'resource-status-' + resourceStatus.tone">
+                    class="resource-status-card app-status-card app-detail-section"
+                    [ngClass]="'app-status-' + resourceStatus.tone">
                     <app-panel-heading heading="内部状态" audience="authorOrAdmin" />
-                    <div class="resource-status-icon">
+                    <div class="app-status-icon">
                         <mat-icon>{{resourceStatus.icon}}</mat-icon>
                     </div>
-                    <div class="resource-status-copy">
+                    <div class="app-status-copy">
                         <strong>{{resourceStatus.label}}</strong>
                         <p *ngIf="!isAdmin() || resourceStatus.tone !== 'review'">{{resourceStatus.description}}</p>
                     </div>
@@ -192,8 +192,8 @@
                     </section>
                 </section>
 
-                <section class="resource-summary surface-panel app-detail-section">
-                    <div class="detail-card-heading">
+                <section class="resource-summary app-detail-section">
+                    <div class="app-card-heading">
                         <app-panel-heading heading="资源详情" />
                     </div>
                     <h1>
@@ -273,8 +273,8 @@
                 </section>
 
                 <section *ngIf="isAuthor()"
-                    class="maintenance-card surface-panel app-detail-section">
-                    <div class="detail-card-heading">
+                    class="maintenance-card app-detail-section app-rail-card">
+                    <div class="app-card-heading">
                         <app-panel-heading heading="资源健康度" audience="author" />
                         <p>{{maintenanceHealthText}}</p>
                     </div>
@@ -288,8 +288,8 @@
                 </section>
 
                 <section *ngIf="isAuthor()"
-                    class="author-workspace role-workspace surface-panel app-detail-section">
-                    <div class="detail-card-heading">
+                    class="author-workspace role-workspace app-detail-section app-rail-card">
+                    <div class="app-card-heading">
                         <app-panel-heading heading="作者工具" audience="author" />
                         <p>维护资源内容并发布更新。</p>
                     </div>
@@ -324,8 +324,8 @@
                 </section>
 
                 <section *ngIf="isAdmin()"
-                    class="admin-management role-workspace surface-panel app-detail-section">
-                    <div class="detail-card-heading">
+                    class="admin-management role-workspace app-detail-section app-rail-card">
+                    <div class="app-card-heading">
                         <app-panel-heading heading="状态管理" audience="admin" />
                         <p>处理审核、可见性和紧急下架。资源内容由作者维护。</p>
                     </div>

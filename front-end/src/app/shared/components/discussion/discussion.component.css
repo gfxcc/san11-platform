@@ -11,32 +11,20 @@
     flex-grow: 1;
 }
 
-.caption {
-    min-height: 72px;
-    scroll-margin-top: calc(var(--header-height) + 16px);
+:host(.discussion-section) .main-container {
+    padding: 0;
 }
 
 .caption-compact {
-    min-height: 58px;
     justify-content: flex-end;
 }
 
-.caption-title {
-    min-width: 0;
-}
-
-.caption h3 {
-    margin: 0;
-    color: var(--primary-strong);
-    font-size: 1.08rem;
-    line-height: 1.35;
-    font-weight: 800;
-}
-
 .create-thread-button {
-    min-height: 38px;
-    border-radius: 999px;
-    font-weight: 750;
+    min-width: 92px;
+}
+
+.caption {
+    scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
 .thread-list {
@@ -85,52 +73,12 @@ mat-paginator {
         padding: .75rem 0 1.5rem;
     }
 
-    /* The package detail page already spaces adjacent panels. */
-    :host(.discussion-section) .main-container {
-        padding-top: 0;
-    }
-
-    .caption {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        min-height: var(--detail-header-min-height, 58px);
-        padding: var(--detail-header-padding, 12px 14px);
-    }
-
-    .caption-compact {
-        grid-template-columns: 1fr;
-        justify-items: stretch;
-    }
-
-    .caption .example-spacer {
-        display: none;
-    }
-
-    .caption-title {
-        display: grid;
-        gap: 2px;
-    }
-
-    .caption h3 {
-        font-size: 1rem;
-    }
-
-    .caption p {
-        display: none;
-    }
-
     .thread-loading-row {
         grid-template-columns: 42px minmax(0, 1fr);
     }
 
     .thread-loading-row > p-skeleton:last-child {
         grid-column: 2;
-    }
-
-    .create-thread-button {
-        min-width: 92px;
-        padding: 0 14px;
     }
 
     .caption-compact .create-thread-button {

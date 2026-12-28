@@ -1,6 +1,6 @@
 <article class="resource-card clickable-card" (click)="onClick()">
-    <mat-card appearance="outlined" class="package-card">
-        <div class="screenshot-frame">
+    <mat-card appearance="outlined" class="package-card app-card app-resource-card">
+        <div class="screenshot-frame app-card-media">
             <div class="animated-background screenshot" [class.screenshot-settled]="screenshotLoaded"></div>
 
             <img *ngIf="screenshot" [src]="screenshot" (load)="onScreenshotLoaded()" (error)="onScreenshotError()"

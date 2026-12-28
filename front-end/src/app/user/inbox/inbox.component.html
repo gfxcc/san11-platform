@@ -63,13 +63,13 @@
         <section class="inbox-feed inbox-skeleton-feed app-activity-feed" *ngIf="isLoadingNotifications; else emptyInbox"
             aria-hidden="true">
             <article class="inbox-skeleton-item" *ngFor="let row of inboxSkeletonRows">
-                <span class="inbox-skeleton-marker inbox-skeleton-pulse"></span>
+                <span class="inbox-skeleton-marker app-skeleton"></span>
                 <span class="inbox-skeleton-card">
                     <span class="inbox-skeleton-header">
-                        <span class="inbox-skeleton-line inbox-skeleton-title inbox-skeleton-pulse"></span>
-                        <span class="inbox-skeleton-line inbox-skeleton-time inbox-skeleton-pulse"></span>
+                        <span class="inbox-skeleton-line inbox-skeleton-title app-skeleton"></span>
+                        <span class="inbox-skeleton-line inbox-skeleton-time app-skeleton"></span>
                     </span>
-                    <span class="inbox-skeleton-line inbox-skeleton-copy inbox-skeleton-pulse"></span>
+                    <span class="inbox-skeleton-line inbox-skeleton-copy app-skeleton"></span>
                 </span>
             </article>
         </section>

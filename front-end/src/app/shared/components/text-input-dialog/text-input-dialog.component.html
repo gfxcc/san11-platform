@@ -1,21 +1,16 @@
-<div class="container">
-    <header class="dialog-header">
-        <span class="dialog-icon">
+<form class="ui-dialog" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <header class="ui-dialog-header">
+        <span class="ui-dialog-icon" aria-hidden="true">
             <mat-icon>edit</mat-icon>
         </span>
-        <h1>{{this.title}}</h1>
+        <h2 mat-dialog-title>{{ title }}</h2>
     </header>
-    <form class="form" #form='ngForm' (ngSubmit)="onSubmit(form)">
-
-        <mat-form-field appearance="outline">
-            <mat-label>{{this.inputTitle}}</mat-label>
-            <input matInput required [(ngModel)]="this.preSetText" name="input" autocomplete="off">
-        </mat-form-field>
-
-        <div class="actions">
-            <span class="example-spacer"></span>
-            <button [disabled]="!form.valid" type="submit" mat-flat-button color="primary">确定</button>
-        </div>
-    </form>
-
-</div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ inputTitle }}</mat-label>
+        <input matInput required [(ngModel)]="preSetText" name="input" autocomplete="off">
+    </mat-form-field>
+    <footer class="ui-dialog-actions">
+        <button type="button" class="action-button action-secondary" mat-stroked-button mat-dialog-close>取消</button>
+        <button type="submit" class="action-button" [disabled]="!form.valid" mat-flat-button color="primary">确定</button>
+    </footer>
+</form>

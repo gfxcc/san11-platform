@@ -9,8 +9,7 @@ export interface TextData {
 }
 @Component({
   selector: 'app-text-input-dialog',
-  templateUrl: './text-input-dialog.component.html',
-  styleUrls: ['./text-input-dialog.component.css']
+  templateUrl: './text-input-dialog.component.html'
 })
 export class TextInputDialogComponent implements OnInit {
   title: string;
