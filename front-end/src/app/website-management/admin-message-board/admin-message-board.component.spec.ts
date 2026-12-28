@@ -8,7 +8,7 @@ describe('AdminMessageBoardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AdminMessageBoardComponent ]
+      imports: [ AdminMessageBoardComponent ]
     })
     .compileComponents();
   });

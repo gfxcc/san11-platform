@@ -1,3 +1,9 @@
+import { CommonModule } from '@angular/common';
+import { AngularMaterialModule } from 'src/app/angular-material.module';
+import { RouterModule } from '@angular/router';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { CommentsModule } from 'src/app/shared/comments.module';
+import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { MatChipInputEvent } from '@angular/material/chips';
@@ -17,6 +23,8 @@ export interface Fruit {
   name: string;
 }
 @Component({
+  standalone: true,
+  imports: [CommonModule, AngularMaterialModule, RouterModule, SharedModule, CommentsModule, CKEditorModule],
   selector: 'app-thread-detail',
   templateUrl: './thread-detail.component.html',
   styleUrls: ['./thread-detail.component.css'],

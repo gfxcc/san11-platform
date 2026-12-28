@@ -11,6 +11,7 @@ export interface TextData {
   editable: boolean
 }
 @Component({
+  providers: [EditorService],
   selector: 'app-text-dialog',
   templateUrl: './text-dialog.component.html',
   styleUrls: ['./text-dialog.component.css']

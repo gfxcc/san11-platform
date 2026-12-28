@@ -106,3 +106,37 @@ for (const { role, owner, admin, pending } of roles) {
     }
   });
 }
+
+test('authors can open the version editor and revisit the package after lazy navigation', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.setItem('userId', '71');
+    localStorage.setItem('userType', 'REGULAR');
+    localStorage.setItem('username', '作者');
+  });
+  await mockResources(page, false);
+  await page.goto('/categories/1/packages/9', { waitUntil: 'domcontentloaded' });
+
+  const intro = page.locator('#description-container .ck-editor__editable');
+  await expect(intro).toBeVisible();
+  await page.getByRole('button', { name: '发布新版本' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: '更新版本' })).toBeVisible();
+  await dialog.locator('.ck-editor__editable').fill('更新说明');
+  await dialog.getByRole('button', { name: '取消' }).click();
+  await page.getByRole('button', { name: '放弃并退出' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.locator('.meta-content').getByRole('button', { name: '编辑介绍' }).click();
+  await intro.fill('资源介绍草稿');
+  await expect(page.getByRole('button', { name: '保存介绍' })).toBeVisible();
+  await page.locator('.meta-content').getByRole('button', { name: '取消' }).click();
+  await expect(intro).not.toContainText('资源介绍草稿');
+
+  await page.locator('app-sidebar').getByText('修改工具').click();
+  await expect(page.locator('.catalog-page')).toBeVisible();
+  await page.goBack();
+  await expect(intro).toBeVisible();
+  expect(errors).toEqual([]);
+});

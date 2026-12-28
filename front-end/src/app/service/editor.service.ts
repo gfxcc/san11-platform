@@ -1,7 +1,4 @@
 import { Injectable, NgZone } from '@angular/core';
-import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { ListUsersRequest, User } from 'src/proto/san11-platform.pb';
 import { GlobalConstants } from '../common/global-constants';
 import { ProgressService } from '../progress.service';
@@ -10,21 +7,16 @@ import { MyUploadAdapter } from './cke-upload-adapter';
 import { San11PlatformServiceService } from './san11-platform-service.service';
 import { UploadService } from './upload.service';
 import {
-  InlineEditor,
-  AccessibilityHelp,
   Autoformat,
   AutoImage,
-  Autosave,
   BlockQuote,
   Bold,
-  CloudServices,
   Essentials,
   Heading,
   ImageBlock,
   ImageCaption,
   ImageInline,
   ImageInsert,
-  ImageInsertViaUrl,
   ImageResize,
   ImageStyle,
   ImageTextAlternative,
@@ -51,7 +43,6 @@ import {
   Underline,
   FontColor,
   Undo,
-  type EditorConfig,
   ClassicEditor,
   Code,
   HorizontalLine,
@@ -75,16 +66,8 @@ export class EditorService {
     private san11pkService: San11PlatformServiceService,
     private uploadService: UploadService,
     public progressService: ProgressService,
-    private ngZone: NgZone,  // Inject NgZone
-  ) {
-    this.createEditor();
-  }
-
-
-  private createEditor(): void {
-    // // Logic to create and configure the editor instance
-    // this.editor = InlineEditor; // Replace this with actual editor instance creation if needed
-  }
+    private ngZone: NgZone,
+  ) { }
 
   private getUsernameFeedItems(queryText: string) {
     const query = (queryText || '').trim();

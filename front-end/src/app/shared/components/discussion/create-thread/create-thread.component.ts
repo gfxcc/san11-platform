@@ -1,7 +1,10 @@
-import { Component, HostListener, Inject, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { AngularMaterialModule } from 'src/app/angular-material.module';
+import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import { Component, HostListener, Inject, OnInit, Optional } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { NotificationService } from 'src/app/common/notification.service';
 import { EditorService } from 'src/app/service/editor.service';
 import { San11PlatformServiceService } from 'src/app/service/san11-platform-service.service';
@@ -12,6 +15,9 @@ export interface CreateThreadArgs {
   parent: string,
 }
 @Component({
+  standalone: true,
+  imports: [CommonModule, AngularMaterialModule, ReactiveFormsModule, CKEditorModule],
+  providers: [EditorService],
   selector: 'app-create-thread',
   templateUrl: './create-thread.component.html',
   styleUrls: ['./create-thread.component.css']
@@ -23,17 +29,16 @@ export class CreateThreadComponent implements OnInit {
   createThreadLoading = false;
 
   constructor(
-    public dialogRef: MatDialogRef<CreateThreadComponent>,
+    @Optional() public dialogRef: MatDialogRef<CreateThreadComponent> | null,
     private notificationService: NotificationService,
-    private dialog: MatDialog,
     private router: Router,
-    private route: ActivatedRoute,
     private formBuilder: FormBuilder,
     private san11pkService: San11PlatformServiceService,
     public editorService: EditorService,
-    @Inject(MAT_DIALOG_DATA) public data: CreateThreadArgs,
+    @Optional() @Inject(MAT_DIALOG_DATA) data: CreateThreadArgs | null,
   ) {
-    this.parent = data.parent;
+    // The /discussion/create route has no MatDialog injector.
+    this.parent = data?.parent ?? 'discussion';
   }
 
   ngOnInit(): void {
@@ -70,18 +75,19 @@ export class CreateThreadComponent implements OnInit {
   }
 
   onCreateThread() {
+    const content = this.editorService.getData();
     this.createThreadLoading = true;
     this.san11pkService.createThread(new CreateThreadRequest({
       parent: this.parent,
       thread: new Thread({
         subject: this.subject.value,
-        content: this.editorService.getData(),
+        content,
       })
     })).subscribe({
       next: (resp: Thread) => {
         this.createThreadLoading = false;
-        this.router.navigate([resp.name])
-        this.dialogRef.close({ data: this.editorService.getData() });
+        this.router.navigate([resp.name]);
+        this.dialogRef?.close({ data: content });
       },
       error: error => {
         this.createThreadLoading = false;

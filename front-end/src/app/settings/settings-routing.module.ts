@@ -7,10 +7,10 @@ import { SettingsComponent } from './settings/settings.component';
 
 const routes: Routes = [
   {
-    path: 'settings',
+    path: '',
     component: SettingsComponent,
     children: [
-      { path: '', redirectTo: 'notifications', pathMatch: 'prefix' },
+      { path: '', redirectTo: 'notifications', pathMatch: 'full' },
       {
         path: 'notifications',
         component: NotificationsComponent,

@@ -49,6 +49,7 @@ import { getUserUri, isAdmin, loadUser, signedIn } from '../../utils/user_util';
 const DESCRIPTION_OVERFLOW_TOLERANCE_PX = 8;
 
 @Component({
+  providers: [EditorService],
   selector: 'app-package-detail',
   templateUrl: './package-detail.component.html',
   styleUrls: ['./package-detail.component.css'],

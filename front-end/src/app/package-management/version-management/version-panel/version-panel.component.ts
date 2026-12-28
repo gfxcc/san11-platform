@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { LazyDialogService } from 'src/app/common/lazy-dialog.service';
 import { MatPaginator } from "@angular/material/paginator";
 import { Binary, ListBinariesRequest, ListBinariesResponse, Package } from "../../../../proto/san11-platform.pb";
 import { NotificationService } from "../../../common/notification.service";
@@ -7,11 +7,10 @@ import { BinaryService } from "../../../service/binary-service";
 import { San11PlatformServiceService } from "../../../service/san11-platform-service.service";
 import { getCategoryId, getPackageUrl } from "../../../utils/package_util";
 import { getAcceptFileType } from "../../../utils/resrouce_util";
-import { CreateNewVersionComponent } from "../create-new-version/create-new-version.component";
 import { Branch } from "./branch/branch.component";
-import { inject } from '@angular/core';
 
 @Component({
+  providers: [LazyDialogService],
   selector: 'app-version-panel',
   templateUrl: './version-panel.component.html',
   styleUrls: ['./version-panel.component.css']
@@ -35,7 +34,7 @@ export class VersionPanelComponent implements OnInit {
     private san11pkService: San11PlatformServiceService,
     private notificationService: NotificationService,
     private binaryService: BinaryService,
-    private dialog: MatDialog,
+    private dialog: LazyDialogService,
   ) {
   }
 
@@ -71,24 +70,23 @@ export class VersionPanelComponent implements OnInit {
       latestVersions[branch.name] = branch.binaries.length > 0 ? branch.binaries[0].version : null;
     });
     const categoryId = getCategoryId(this.package.name).toString();
-    this.dialog.open(CreateNewVersionComponent, {
-      disableClose: true,
-      panelClass: 'app-responsive-dialog',
-      data: {
-        latestVersions: latestVersions,
-        acceptFileType: getAcceptFileType(categoryId, selectedTab.name),
-        parent: getPackageUrl(this.package),
-        categoryId: categoryId,
-        tag: selectedTab.name,
-        tags: this.branchs.map(x => x.name),
-      }
-    }).afterClosed().subscribe(
-      data => {
-        if (data != undefined) {
-          // new version is created
-          this.loadBinaries();
+    this.dialog.open(
+      () => import('../create-new-version/create-new-version.component').then(m => m.CreateNewVersionComponent),
+      {
+        disableClose: true,
+        panelClass: 'app-responsive-dialog',
+        data: {
+          latestVersions: latestVersions,
+          acceptFileType: getAcceptFileType(categoryId, selectedTab.name),
+          parent: getPackageUrl(this.package),
+          categoryId: categoryId,
+          tag: selectedTab.name,
+          tags: this.branchs.map(x => x.name),
         }
-      }
+      },
+      data => {
+        if (data != null) this.loadBinaries();
+      },
     );
   }
 

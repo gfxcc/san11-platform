@@ -1,3 +1,6 @@
+import { CommonModule } from '@angular/common';
+import { AngularMaterialModule } from 'src/app/angular-material.module';
+import { FormsModule } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Params, Router } from '@angular/router';
@@ -22,6 +25,8 @@ interface ResourceGroup {
 };
 
 @Component({
+  standalone: true,
+  imports: [CommonModule, AngularMaterialModule, FormsModule],
   selector: 'app-create-new',
   templateUrl: './create-new.component.html',
   styleUrls: ['./create-new.component.css']

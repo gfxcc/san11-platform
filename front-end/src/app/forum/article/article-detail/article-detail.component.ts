@@ -1,3 +1,9 @@
+import { CommonModule } from '@angular/common';
+import { AngularMaterialModule } from 'src/app/angular-material.module';
+import { RouterModule } from '@angular/router';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { CommentsModule } from 'src/app/shared/comments.module';
+import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FieldMask } from '@ngx-grpc/well-known-types';
@@ -11,6 +17,9 @@ import { isAdmin, loadUser } from 'src/app/utils/user_util';
 import { Article, DeleteArticleRequest, GetUserRequest, ResourceState, UpdateArticleRequest, User } from 'src/proto/san11-platform.pb';
 
 @Component({
+  standalone: true,
+  imports: [CommonModule, AngularMaterialModule, RouterModule, SharedModule, CommentsModule, CKEditorModule],
+  providers: [EditorService],
   selector: 'app-article-detail',
   templateUrl: './article-detail.component.html',
   styleUrls: ['./article-detail.component.css']

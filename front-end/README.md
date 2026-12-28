@@ -12,7 +12,12 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. To check that CKEditor and the AWS SDK stay outside the initial application JavaScript, run the following from `front-end`:
+
+```sh
+npm run build -- --configuration=production --project=san11-platform --stats-json
+node scripts/check-lazy-bundles.mjs
+```
 
 ## Running unit tests
 

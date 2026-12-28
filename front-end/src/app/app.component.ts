@@ -1,8 +1,9 @@
 import { Component, HostListener, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSidenav } from '@angular/material/sidenav';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationEnd, NavigationError, NavigationStart, Router } from '@angular/router';
 import { SidenavService } from './shared/components/sidebar/sidenav.service';
+import { NotificationService } from './common/notification.service';
 import { onMobile } from './utils/layout_util';
 
 type UiStyle = 'clean' | 'flat' | 'crystal';
@@ -27,6 +28,7 @@ export class AppComponent {
     private sidenavService: SidenavService,
     private dialog: MatDialog,
     public router: Router,
+    private notifications: NotificationService,
   ) {
   }
 
@@ -86,6 +88,13 @@ export class AppComponent {
 
   private watchRouterScroll(): void {
     this.router.events.subscribe(event => {
+      // A tab left open through a deployment can reference an old lazy chunk.
+      // Never reload automatically: the current page may contain an unsaved draft.
+      if (event instanceof NavigationError &&
+          /dynamically imported module|importing a module script|loading chunk/i.test(event.error?.message)) {
+        this.notifications.warn('页面资源加载失败，请刷新页面后重试。');
+      }
+
       if (event instanceof NavigationStart) {
         this.resetScrollAfterNavigation = event.navigationTrigger !== 'popstate';
       }
