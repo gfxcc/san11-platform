@@ -50,8 +50,8 @@
     padding: 0;
     color: var(--text-color);
     font: inherit;
-    font-size: 1.18rem;
-    font-weight: 850;
+    font-size: var(--type-section);
+    font-weight: var(--weight-strong);
     line-height: 1.35;
 }
 

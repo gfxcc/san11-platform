@@ -11,3 +11,21 @@
 - 弹窗用 `.ui-dialog`、`.ui-dialog-header`、`.ui-dialog-body`、`.ui-dialog-actions`。长内容放进正文区，操作区留在滚动区域外。
 
 新增详情面板时，可用 `e2e/playwright/panel-visibility.spec.ts` 检查手机、打开侧栏的平板和桌面宽度下的间距、标题、长弹窗及权限标识。
+
+## 全站视觉规则
+
+颜色、字阶、字重、图标、圆角和阴影集中在 `styles.css`。站点色板用 `html:root`，防止后加载的 PrimeNG 主题覆盖主色和正文颜色。切换风格时，仍由 `body.ui-style-*` 定义分段控件和身份标签的效果。
+
+| 用途 | 字号变量 | 默认显示 |
+| --- | --- | --- |
+| 页面标题 | `--type-page` | 22.5–28.125px，随屏宽变化 |
+| 版本号、统计值 | `--type-feature` | 21px |
+| 面板、弹窗标题 | `--type-section` | 17px |
+| 列表标题 | `--type-title` | 16px |
+| 正文、标签 | `--type-body`、`--type-label` | 15px、14px |
+| 辅助信息、徽标 | `--type-meta`、`--type-caption` | 13px、12px |
+
+- 标题用 `--weight-strong`，强调信息用 `--weight-medium`。手机输入框至少 16px，富文本正文保留独立排版。
+- 图标从小到大用 `--icon-xs`、`--icon-sm`、`--icon-action`、`--icon-md`、`--icon-lg`。宽、高和字号使用相同变量。操作区域大小仍由外层控件决定。
+- 小图、卡片、外层面板依次使用 `--radius-sm`、`--radius-md`、`--radius-lg`。操作按钮使用 `--button-radius`，标签与分段选择器保留胶囊形。
+- 静态卡片、悬停卡片、浮层分别使用 `--shadow-sm`、`--shadow-md`、`--shadow-lg`。焦点轮廓独立保留。

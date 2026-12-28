@@ -15,9 +15,9 @@
 .settings-panel-header h1 {
     margin: 0;
     color: var(--text-color);
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: var(--type-page);
     line-height: 1.15;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .settings-panel-header p {
@@ -40,9 +40,9 @@
 
 .settings-options-renderer {
     color: var(--text-color);
-    font-size: 1rem;
+    font-size: var(--type-body);
     line-height: 1.4;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .section-content {
@@ -63,14 +63,14 @@
 
 .switch-box mat-slide-toggle {
     grid-column: 1 / -1;
-    font-weight: 800;
+    font-weight: var(--weight-strong);
 }
 
 .switch-description {
     grid-column: 1 / -1;
     padding-left: 0;
     color: var(--text-muted);
-    font-size: .92rem;
+    font-size: var(--type-label);
     line-height: 1.5;
 }
 
@@ -90,13 +90,13 @@
     align-items: center;
     gap: 5px;
     color: var(--text-muted);
-    font-size: .82rem;
-    font-weight: 700;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 .settings-save-state mat-icon {
-    width: 17px;
-    height: 17px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     color: var(--success-color);
-    font-size: 17px;
+    font-size: var(--icon-action);
 }

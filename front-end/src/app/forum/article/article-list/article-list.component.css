@@ -30,24 +30,24 @@
     display: inline-flex;
     margin-bottom: 8px;
     color: var(--primary-strong);
-    font-size: .82rem;
-    font-weight: 850;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .article-header h1 {
     position: relative;
     margin: 0;
     color: var(--text-color);
-    font-size: clamp(1.55rem, 2.6vw, 2.2rem);
+    font-size: var(--type-page);
     line-height: 1.12;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .article-header p {
     position: relative;
     margin: 10px 0 0;
     color: var(--text-muted);
-    font-size: 1rem;
+    font-size: var(--type-body);
 }
 
 .article-toolbar {
@@ -68,8 +68,8 @@
     border-radius: 999px;
     background: var(--surface);
     color: var(--text-muted);
-    font-size: .95rem;
-    font-weight: 750;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
     box-shadow: var(--shadow-sm);
     white-space: nowrap;
 }
@@ -77,21 +77,21 @@
 .article-toolbar a {
     min-height: 40px;
     border-radius: 999px;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
     box-shadow: var(--shadow-sm);
 }
 
 .article-toolbar a mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .article-summary mat-icon {
-    width: 20px;
-    height: 20px;
+    width: var(--icon-md);
+    height: var(--icon-md);
     color: var(--text-subtle);
-    font-size: 20px;
+    font-size: var(--icon-md);
 }
 
 .article-list {
@@ -107,15 +107,15 @@
     align-items: center;
     gap: 10px;
     color: var(--text-subtle);
-    font-size: 1.05rem;
-    font-weight: 650;
+    font-size: var(--type-title);
+    font-weight: var(--weight-medium);
 }
 
 .article-placeholder mat-icon {
-    width: 56px;
-    height: 56px;
+    width: var(--icon-empty);
+    height: var(--icon-empty);
     color: var(--text-subtle);
-    font-size: 56px;
+    font-size: var(--icon-empty);
 }
 
 @media (max-width: 48rem) {

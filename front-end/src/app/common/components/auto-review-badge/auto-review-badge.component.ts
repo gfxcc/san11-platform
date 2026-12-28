@@ -17,16 +17,16 @@ import { reviewLabel } from '../../../utils/auto_review_util';
       align-items: center;
       gap: 5px;
       padding: 3px 8px;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       background: #edf0f4;
       color: #405066;
-      font-size: .75rem;
+      font-size: var(--type-caption);
       line-height: 1.45;
-      font-weight: 700;
+      font-weight: var(--weight-strong);
     }
     .badge[data-tone="scheduled"] { background: #d6f1e6; color: #15553f; }
     .badge[data-tone="due"] { background: #dfeaff; color: #234b8b; }
-    mat-icon { width: 15px; height: 15px; font-size: 15px; flex-shrink: 0; }
+    mat-icon { width: var(--icon-sm); height: var(--icon-sm); font-size: var(--icon-sm); flex-shrink: 0; }
   `],
 })
 export class AutoReviewBadgeComponent {

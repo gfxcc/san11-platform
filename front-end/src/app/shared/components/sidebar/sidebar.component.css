@@ -17,12 +17,12 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-weight: 800;
-    box-shadow: 0 12px 24px rgba(37, 99, 235, .18);
+    font-weight: var(--weight-strong);
+    box-shadow: var(--shadow-sm);
 }
 
 .create-button:hover {
-    box-shadow: 0 16px 30px rgba(37, 99, 235, .22);
+    box-shadow: var(--shadow-md);
 }
 
 .category-section {
@@ -47,8 +47,8 @@
 .section-label {
     padding: 18px 10px 6px;
     color: var(--text-subtle);
-    font-size: .68rem;
-    font-weight: 850;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
     letter-spacing: 0;
     text-transform: uppercase;
 }
@@ -67,8 +67,8 @@
     min-height: 36px;
     position: relative;
     color: var(--text-muted);
-    font-size: .93rem;
-    font-weight: 750;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 .nav-link span:not(.admin-pending-badge) {
@@ -97,9 +97,9 @@
         linear-gradient(135deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .24)),
         rgba(245, 158, 11, .12);
     color: #92400e;
-    font-size: .72rem;
+    font-size: var(--type-caption);
     line-height: 1;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
     font-variant-numeric: tabular-nums;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, .74),
@@ -117,10 +117,10 @@
 }
 
 .nav-link mat-icon {
-    width: 20px;
-    height: 20px;
+    width: var(--icon-md);
+    height: var(--icon-md);
     color: var(--text-subtle);
-    font-size: 20px;
+    font-size: var(--icon-md);
 }
 
 ::ng-deep .nav-list .mat-mdc-list-option {
@@ -157,8 +157,8 @@
 }
 
 .footer-section {
-    font-family: Roboto, Arial, sans-serif;
-    font-size: 12px;
+    font-family: var(--font-ui);
+    font-size: var(--type-caption);
     font-weight: 400;
     letter-spacing: 0;
     line-height: 16px;
@@ -186,17 +186,17 @@
     border-radius: 999px;
     background: rgba(255, 251, 235, .72);
     color: #92400e;
-    font-size: 11px;
-    font-weight: 850;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
     letter-spacing: .03em;
     line-height: 1;
     text-transform: uppercase;
 }
 
 .sidebar-environment-badge mat-icon {
-    width: 15px;
-    height: 15px;
-    font-size: 15px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    font-size: var(--icon-sm);
 }
 
 .sidebar-environment-badge span {

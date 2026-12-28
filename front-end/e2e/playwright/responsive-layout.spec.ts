@@ -148,8 +148,17 @@ test.describe('responsive layout', () => {
       const layout = await firstCard.evaluate(card => {
         const thumb = card.querySelector('.screenshot-frame')!.getBoundingClientRect();
         const title = card.querySelector('h2')!.getBoundingClientRect();
-        return { thumbRight: thumb.right, titleLeft: title.left, titleRight: title.right };
+        const panel = card.querySelector('.package-card')!.getBoundingClientRect();
+        const byline = getComputedStyle(card.querySelector('.title-block p')!);
+        return {
+          thumbRight: thumb.right, titleLeft: title.left, titleRight: title.right,
+          top: thumb.top - panel.top, bottom: panel.bottom - thumb.bottom,
+          bylineSize: parseFloat(byline.fontSize),
+        };
       });
+      expect(layout.top).toBeGreaterThanOrEqual(8);
+      expect(Math.abs(layout.top - layout.bottom)).toBeLessThanOrEqual(1);
+      expect(layout.bylineSize).toBeGreaterThanOrEqual(12);
       expect(layout.thumbRight).toBeLessThan(layout.titleLeft);
       expect(layout.titleRight).toBeLessThanOrEqual(width);
     }

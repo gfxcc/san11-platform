@@ -75,10 +75,10 @@
 }
 
 .title {
-    font-size: 28px;
+    font-size: var(--type-page);
     font-weight: normal;
-    color: #202124;
-    font-family: Arial, sans-serif;
+    color: var(--text-color);
+    font-family: var(--font-ui);
     margin: 5px 0px 5px 5px;
 }
 
@@ -101,7 +101,7 @@
     margin: 10px 0px 0px 0px;
     height: 100%;
     max-width: 250px;
-    font-size: large;
+    font-size: var(--type-title);
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -142,6 +142,5 @@
 
     .title {
         margin-left: 0;
-        font-size: 1.45rem;
     }
 }

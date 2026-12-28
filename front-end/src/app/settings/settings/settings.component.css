@@ -21,8 +21,8 @@
     padding: 0 16px;
     border-bottom: 1px solid var(--border-color);
     color: var(--text-color);
-    font-size: 1.1rem;
-    font-weight: 850;
+    font-size: var(--type-section);
+    font-weight: var(--weight-strong);
 }
 
 .settings-nav-header mat-icon {
@@ -38,14 +38,14 @@
     align-items: center;
     gap: 10px;
     color: var(--text-muted);
-    font-weight: 750;
+    font-weight: var(--weight-strong);
 }
 
 .settings-link mat-icon {
-    width: 20px;
-    height: 20px;
+    width: var(--icon-md);
+    height: var(--icon-md);
     color: var(--text-subtle);
-    font-size: 20px;
+    font-size: var(--icon-md);
 }
 
 .settings-content {

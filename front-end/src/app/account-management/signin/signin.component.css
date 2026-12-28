@@ -37,9 +37,9 @@ app-signin .brand-mark {
 app-signin .auth-brand h1 {
     margin: 0;
     color: var(--text-color);
-    font-size: 1.85rem;
+    font-size: var(--type-page);
     line-height: 1.1;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 app-signin .auth-form {
@@ -71,10 +71,10 @@ app-signin .dev-account-heading mat-icon {
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: var(--primary-soft);
     color: var(--primary-color);
-    font-size: 19px;
+    font-size: var(--icon-md);
 }
 
 app-signin .dev-account-heading div {
@@ -85,13 +85,13 @@ app-signin .dev-account-heading div {
 
 app-signin .dev-account-heading strong {
     color: var(--text-color);
-    font-size: .95rem;
-    font-weight: 850;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 app-signin .dev-account-heading span {
     color: var(--text-muted);
-    font-size: .82rem;
+    font-size: var(--type-meta);
     line-height: 1.45;
 }
 
@@ -122,19 +122,19 @@ app-signin .dev-account-button:hover {
 }
 
 app-signin .dev-account-button strong {
-    font-size: .9rem;
-    font-weight: 850;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 app-signin .dev-account-button span {
     color: var(--primary-strong);
-    font-size: .84rem;
-    font-weight: 800;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 app-signin .dev-account-button small {
     color: var(--text-muted);
-    font-size: .78rem;
+    font-size: var(--type-caption);
     line-height: 1.35;
 }
 
@@ -164,10 +164,10 @@ app-signin .cancel-recovery {
 
 app-signin .auth-actions mat-icon,
 app-signin .step-actions mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 app-signin .auth-stepper {
@@ -177,7 +177,7 @@ app-signin .auth-stepper {
 app-signin .step-note {
     margin: 0 0 14px;
     color: var(--text-muted);
-    font-size: .95rem;
+    font-size: var(--type-label);
     line-height: 1.5;
 }
 
@@ -197,9 +197,5 @@ app-signin .header-less-tabs .mat-mdc-tab-body-content {
 
     app-signin .auth-panel {
         padding: 20px 16px;
-    }
-
-    app-signin .auth-brand h1 {
-        font-size: 1.55rem;
     }
 }

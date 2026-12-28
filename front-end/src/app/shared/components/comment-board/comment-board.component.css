@@ -15,8 +15,8 @@
     gap: 5px;
     margin-right: 16px;
     color: var(--text-color);
-    font-size: 1.15rem;
-    font-weight: 850;
+    font-size: var(--type-section);
+    font-weight: var(--weight-strong);
 }
 
 .comment-sort-control {
@@ -24,7 +24,7 @@
     --comment-sort-option-height: 32px;
     --segmented-option-width: var(--comment-sort-option-width);
     --segmented-option-height: var(--comment-sort-option-height);
-    --segmented-font-size: .86rem;
+    --segmented-font-size: var(--type-meta);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -72,8 +72,8 @@
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: .86rem;
-    font-weight: 850;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
     cursor: pointer;
     transition: color var(--animation-duration) var(--animation-timing-curve);
 }
@@ -117,8 +117,8 @@
     border-radius: var(--radius-md);
     background: var(--surface-muted);
     color: var(--text-muted);
-    font-size: .88rem;
-    font-weight: 800;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 .comment-loading-state mat-spinner {

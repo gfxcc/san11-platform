@@ -10,7 +10,7 @@
 }
 
 .main-container {
-	font-family: 'Lato';
+	font-family: var(--font-ui);
 	width: fit-content;
 	max-width: 100%;
 	margin-left: auto;
@@ -59,7 +59,7 @@ span.mention {
         var(--mention-chip-bg) !important;
     color: var(--primary-strong) !important;
     font-size: .92em;
-    font-weight: 800;
+    font-weight: var(--weight-strong);
     line-height: 1.32;
     text-decoration: none !important;
     vertical-align: baseline;
@@ -89,7 +89,7 @@ a.mention:hover {
     gap: 8px;
     min-width: 0;
     padding: 3px 0;
-    font-weight: 800;
+    font-weight: var(--weight-strong);
 }
 
 .mention-feed-avatar {
@@ -101,7 +101,7 @@ a.mention:hover {
     border-radius: 999px;
     background: var(--primary-soft);
     color: var(--primary-strong);
-    font-size: .78rem;
+    font-size: var(--type-caption);
 }
 
 .mention-feed-name {
@@ -118,8 +118,32 @@ a.mention:hover {
 }
 
 
-/* You can add global styles to this file, and also import other style files */
-:root {
+/* PrimeNG also defines --primary-color and --text-color on :root. Keep our
+   palette independent of the order Angular bundles third-party styles in. */
+html:root {
+    --font-ui: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    --font-family: var(--font-ui);
+    --type-page: clamp(1.5rem, 2.4vw, 1.875rem);
+    --type-feature: 1.4rem;
+    --type-section: calc(17rem / 15);
+    --type-title: calc(16rem / 15);
+    --type-body: 1rem;
+    --type-label: calc(14rem / 15);
+    --type-meta: calc(13rem / 15);
+    --type-caption: .8rem;
+    --weight-medium: 600;
+    --weight-strong: 700;
+
+    /* Icon sizes are independent of control and touch target sizes. */
+    --icon-xs: 14px;
+    --icon-sm: 16px;
+    --icon-action: 18px;
+    --icon-md: 20px;
+    --icon-lg: 24px;
+    --icon-empty: 44px;
+    --icon-illustration: 30px;
+
+    --text-color: #17233a;
     --primary-color: #2563eb;
     --primary-strong: #1e40af;
     --primary-soft: #dbeafe;
@@ -140,37 +164,39 @@ a.mention:hover {
     --identity-chip-bg: rgba(100, 116, 139, .07);
     --identity-chip-bg-hover: rgba(100, 116, 139, .1);
     --identity-chip-border: rgba(100, 116, 139, .14);
-    --identity-chip-text: #64748b;
+    --identity-chip-text: var(--text-subtle);
     --accent-color: #dc2626;
-    --success-color: #059669;
+    --success-color: #047857;
     --warning-color: #b45309;
     --surface: #ffffff;
     --surface-muted: #f5f7fa;
     --surface-subtle: #eef2f7;
     --surface-raised: rgba(255, 255, 255, .94);
-    --text-color: #111827;
-    --text-muted: #5b6472;
-    --text-subtle: #8892a0;
+    --text-muted: #475569;
+    --text-subtle: #5f6e82;
     --lightest-gray: #f3f5f8;
     --light-gray: #98a2b3;
     --medium-gray: #667085;
     --dark-gray: #111827;
-    --header-height: 64px;
     --animation-duration: 200ms;
     --animation-timing-curve: ease-in-out;
     --border-color: rgba(17, 24, 39, .1);
     --border-strong: rgba(17, 24, 39, .18);
-    --shadow-sm: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .1);
-    --shadow-md: 0 14px 34px rgba(16, 24, 40, .12);
-    --shadow-lg: 0 26px 70px rgba(16, 24, 40, .16);
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, .055);
+    --shadow-md: 0 6px 18px rgba(15, 23, 42, .10);
+    --shadow-lg: 0 16px 44px rgba(15, 23, 42, .16);
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
-    --button-radius: 15px;
+    --button-radius: var(--radius-md);
     --icon-button-radius: 999px;
     --content-max-width: 1240px;
     --clickable-background-color: #eef2f7;
     --clickable-background-color-hover: #e2e8f0;
+}
+
+:root {
+    --header-height: 64px;
 }
 
 body.ui-style-clean,
@@ -276,8 +302,8 @@ body.ui-style-glass3 {
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: var(--segmented-font-size, .86rem);
-    font-weight: 850;
+    font-size: var(--segmented-font-size, var(--type-meta));
+    font-weight: var(--weight-strong);
     line-height: 1;
     cursor: pointer;
     transition:
@@ -327,7 +353,7 @@ html,
 body {
     height: 100%;
     margin: 0;
-    font-family: Inter, Roboto, "Helvetica Neue", "Noto Sans SC", Arial, sans-serif;
+    font-family: var(--font-ui);
     font-size: 15px;
     min-height: 100vh;
     background:
@@ -437,8 +463,8 @@ pre {
 }
 
 .title {
-    font-size: 2rem;
-    font-weight: 700;
+    font-size: var(--type-page);
+    font-weight: var(--weight-strong);
     white-space: normal;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -447,11 +473,10 @@ pre {
 }
 
 .heading-1 {
-    font-size: 18px;
-    font-weight: normal;
-    margin-bottom: 16px;
-    color: #202124;
-    font-family: Arial, sans-serif;
+    font-size: var(--type-section);
+    font-weight: var(--weight-strong);
+    color: var(--text-color);
+    font-family: var(--font-ui);
     margin: 5px 0px 5px 0px;
     display: inline-flex;
     align-items: center;
@@ -533,7 +558,7 @@ pre {
     text-decoration-thickness: initial;
     text-decoration-style: initial;
     text-decoration-color: initial;
-    color: rgb(3, 3, 3);
+    color: var(--text-color);
 }
 
 .clickable:hover {
@@ -601,7 +626,11 @@ pre {
 }
 
 .mat-mdc-card {
-    border-radius: var(--radius-md) !important;
+    --mdc-outlined-card-container-shape: var(--radius-md);
+    --mdc-outlined-card-container-elevation: var(--shadow-sm);
+    --mdc-outlined-card-outline-color: var(--border-color);
+    --mdc-elevated-card-container-shape: var(--radius-md);
+    --mdc-elevated-card-container-elevation: var(--shadow-sm);
 }
 
 .app-detail-header {
@@ -658,8 +687,8 @@ pre {
 
 .app-data-table th {
     color: var(--text-muted);
-    font-size: .78rem;
-    font-weight: 800;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
     letter-spacing: 0;
 }
 
@@ -673,7 +702,7 @@ pre {
 
 .app-data-table .muted-cell {
     color: var(--text-muted);
-    font-weight: 650;
+    font-weight: var(--weight-medium);
 }
 
 .app-data-table .align-right {
@@ -714,16 +743,16 @@ pre {
 .app-page-header h1 {
     margin: 0;
     color: var(--text-color);
-    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+    font-size: var(--type-page);
     line-height: 1.12;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
     letter-spacing: 0;
 }
 
 .app-page-header p {
     margin: 7px 0 0;
     color: var(--text-muted);
-    font-size: .96rem;
+    font-size: var(--type-body);
     line-height: 1.5;
 }
 
@@ -731,23 +760,23 @@ pre {
     display: inline-flex;
     margin: 0 0 7px;
     color: var(--primary-strong);
-    font-size: .8rem;
+    font-size: var(--type-caption);
     line-height: 1.35;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .app-page-header .app-eyebrow {
     margin: 0 0 7px;
     color: var(--primary-strong);
-    font-size: .8rem;
+    font-size: var(--type-caption);
     line-height: 1.35;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .app-header-note {
     max-width: 28rem;
     color: var(--text-muted);
-    font-size: .92rem;
+    font-size: var(--type-label);
     line-height: 1.55;
     text-align: right;
 }
@@ -761,8 +790,8 @@ pre {
     border-radius: 999px;
     background: var(--surface);
     color: var(--text-muted);
-    font-size: .84rem;
-    font-weight: 800;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
     line-height: 1;
     white-space: nowrap;
 }
@@ -777,7 +806,7 @@ pre {
     border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text-subtle);
-    font-weight: 750;
+    font-weight: var(--weight-strong);
 }
 
 /* An empty message within a panel does not need a second frame. */
@@ -788,9 +817,9 @@ pre {
 }
 
 .app-empty-state mat-icon {
-    width: 44px;
-    height: 44px;
-    font-size: 44px;
+    width: var(--icon-empty);
+    height: var(--icon-empty);
+    font-size: var(--icon-empty);
 }
 
 .app-activity-feed {
@@ -824,9 +853,9 @@ pre {
 }
 
 .app-activity-marker mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .app-activity-card {
@@ -848,7 +877,7 @@ pre {
 .app-activity-item:not(.is-disabled):hover .app-activity-card {
     border-color: var(--glass-active-border);
     background: var(--surface);
-    box-shadow: 0 8px 20px rgba(16, 24, 40, .08);
+    box-shadow: var(--shadow-md);
 }
 
 .app-activity-copy {
@@ -865,16 +894,16 @@ pre {
 .app-activity-card-header h2 {
     margin: 0;
     color: var(--text-color);
-    font-size: 1rem;
+    font-size: var(--type-title);
     line-height: 1.35;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .app-activity-card-header span {
     flex: 0 0 auto;
     color: var(--text-muted);
-    font-size: .86rem;
-    font-weight: 650;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-medium);
     white-space: nowrap;
 }
 
@@ -906,17 +935,34 @@ pre {
         var(--glass-active-gradient),
         var(--glass-control-bg);
     color: var(--text-muted);
-    font-size: .86rem;
-    font-weight: 700;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
     line-height: 1;
     white-space: nowrap;
 }
 
 .meta-pill mat-icon {
-    width: 17px;
-    height: 17px;
-    font-size: 17px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
     color: var(--text-subtle);
+}
+
+/* Material uses its own label and color properties. Inherit the same roles
+   without changing the dimensions of its controls or disabled states. */
+.mat-mdc-tab-group,
+.mat-mdc-tab-nav-bar {
+    --mat-tab-header-label-text-font: var(--font-ui);
+    --mat-tab-header-label-text-weight: var(--weight-medium);
+    --mat-tab-header-label-text-size: var(--type-label);
+    --mat-tab-header-label-text-tracking: 0;
+    --mat-tab-header-inactive-label-text-color: var(--text-muted);
+    --mat-tab-header-active-label-text-color: var(--primary-strong);
+    --mdc-tab-indicator-active-indicator-color: var(--primary-color);
+}
+
+.mat-mdc-unelevated-button.mat-warn {
+    --mdc-filled-button-container-color: var(--accent-color);
 }
 
 .mat-mdc-raised-button.mat-primary,
@@ -928,32 +974,44 @@ pre {
     --mdc-fab-container-color: var(--primary-color);
 }
 
+body {
+    --mdc-filled-button-label-text-font: var(--font-ui);
+    --mdc-filled-button-label-text-weight: var(--weight-medium);
+    --mdc-filled-button-label-text-tracking: 0;
+    --mdc-outlined-button-label-text-font: var(--font-ui);
+    --mdc-outlined-button-label-text-weight: var(--weight-medium);
+    --mdc-outlined-button-label-text-tracking: 0;
+    --mdc-protected-button-label-text-font: var(--font-ui);
+    --mdc-protected-button-label-text-weight: var(--weight-medium);
+    --mdc-protected-button-label-text-tracking: 0;
+    --mdc-text-button-label-text-font: var(--font-ui);
+    --mdc-text-button-label-text-weight: var(--weight-medium);
+    --mdc-text-button-label-text-tracking: 0;
+}
+
 .mat-mdc-raised-button,
 .mat-mdc-unelevated-button,
 .mat-mdc-outlined-button,
 .mat-mdc-button {
     border-radius: var(--button-radius) !important;
-    font-weight: 750;
-    letter-spacing: 0;
 }
 
 .mat-mdc-icon-button {
     border-radius: var(--icon-button-radius);
 }
 
-button:not(.mat-mdc-icon-button):not(.mat-mdc-fab):not(.mat-mdc-mini-fab):not(.mat-mdc-menu-item):not(.mat-mdc-chip-action):not(.ck-button):not(.avatar-button):not(.user-card-button) {
-    border-radius: var(--button-radius) !important;
-}
-
-button.mat-mdc-chip-action {
-    border-radius: 999px !important;
+button:where(:not(.ck-button, .mat-icon)),
+input,
+textarea,
+select {
+    font-family: var(--font-ui);
 }
 
 /* Button semantics: fill = priority, color = meaning, permission = surrounding surface. */
 .action-button {
     min-height: var(--ui-control-height);
     border-radius: var(--button-radius) !important;
-    font-weight: 800;
+    font-weight: var(--weight-strong);
     transition:
         border-color var(--animation-duration),
         background-color var(--animation-duration),
@@ -962,12 +1020,13 @@ button.mat-mdc-chip-action {
 }
 
 .action-button mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .action-secondary {
+    --mdc-outlined-button-label-text-color: var(--text-color);
     border-color: rgba(71, 85, 105, .24) !important;
     background: rgba(255, 255, 255, .88);
     color: var(--text-color);
@@ -975,7 +1034,7 @@ button.mat-mdc-chip-action {
 
 .action-secondary:hover:not(:disabled) {
     border-color: rgba(37, 99, 235, .36) !important;
-    background: #fff;
+    background: var(--surface);
     color: var(--primary-strong);
 }
 
@@ -1009,7 +1068,7 @@ button.mat-mdc-chip-action {
     width: 34px;
     height: 34px;
     padding: 5px;
-    border-radius: 11px;
+    border-radius: var(--radius-md);
 }
 
 .action-danger-icon,
@@ -1115,10 +1174,6 @@ button.mat-mdc-chip-action {
     .mat-mdc-paginator-container {
         justify-content: center !important;
         padding: 8px !important;
-    }
-
-    .title {
-        font-size: 1.55rem;
     }
 }
 

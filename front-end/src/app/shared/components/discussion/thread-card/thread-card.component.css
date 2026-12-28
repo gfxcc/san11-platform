@@ -69,9 +69,9 @@
 .thread-title {
     min-width: 0;
     color: var(--text-color);
-    font-size: .98rem;
+    font-size: var(--type-title);
     line-height: 1.32;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -92,20 +92,20 @@
     min-height: 24px;
     padding: 0 7px;
     border-radius: 999px;
-    font-size: .75rem;
+    font-size: var(--type-caption);
     line-height: 1;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .pin-badge {
     background: rgba(239, 68, 68, .1);
-    color: #dc2626;
+    color: var(--accent-color);
 }
 
 .pin-badge mat-icon {
-    width: 14px;
-    height: 14px;
-    font-size: 14px;
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+    font-size: var(--icon-xs);
 }
 
 .status-badge {
@@ -120,14 +120,14 @@
     gap: 6px 10px;
     min-width: 0;
     color: var(--text-muted);
-    font-size: .82rem;
+    font-size: var(--type-meta);
 }
 
 .author-name {
     max-width: 12rem;
     overflow: hidden;
     color: var(--text-color);
-    font-weight: 750;
+    font-weight: var(--weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -140,10 +140,10 @@
 }
 
 .meta-item mat-icon {
-    width: 15px;
-    height: 15px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
     color: var(--text-subtle);
-    font-size: 15px;
+    font-size: var(--icon-sm);
 }
 
 .thread-tags {
@@ -161,8 +161,8 @@
     border-radius: 999px;
     background: rgba(226, 232, 240, .72);
     color: var(--text-muted);
-    font-size: .74rem;
-    font-weight: 760;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -194,8 +194,8 @@
     border-radius: 999px;
     background: rgba(248, 250, 252, .9);
     color: var(--text-muted);
-    font-size: .8rem;
-    font-weight: 780;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .stat-replies {
@@ -205,10 +205,10 @@
 }
 
 .stat-pill mat-icon {
-    width: 16px;
-    height: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
     color: currentColor;
-    font-size: 16px;
+    font-size: var(--icon-sm);
 }
 
 .latest-cell {
@@ -218,19 +218,19 @@
     gap: 6px;
     min-width: 0;
     color: var(--text-muted);
-    font-size: .78rem;
+    font-size: var(--type-caption);
     line-height: 1.25;
 }
 
 .latest-label {
     color: var(--text-subtle);
-    font-size: .72rem;
-    font-weight: 760;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .latest-time {
     color: var(--text-muted);
-    font-weight: 760;
+    font-weight: var(--weight-strong);
 }
 
 .latest-cell a {
@@ -307,8 +307,8 @@ a {
     .latest-cell::before {
         content: "最后回复";
         color: var(--text-subtle);
-        font-size: .76rem;
-        font-weight: 760;
+        font-size: var(--type-caption);
+        font-weight: var(--weight-strong);
     }
 }
 

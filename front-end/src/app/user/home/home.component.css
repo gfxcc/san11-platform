@@ -34,9 +34,9 @@
 }
 
 .profile-tab-label mat-icon {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    font-size: var(--icon-sm);
 }
 
 .profile-tab-badge {
@@ -49,8 +49,8 @@
     border-radius: 999px;
     background: rgba(37, 99, 235, .12);
     color: var(--primary-strong);
-    font-size: .68rem;
-    font-weight: 850;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
@@ -59,9 +59,9 @@
     color: var(--text-muted);
     margin-right: 4px;
     text-transform: none;
-    font-size: 1rem;
+    font-size: var(--type-body);
     line-height: 1.8rem;
-    font-weight: 650;
+    font-weight: var(--weight-medium);
 }
 
 @media (max-width: 40rem) {

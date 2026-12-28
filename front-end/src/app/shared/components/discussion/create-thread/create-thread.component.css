@@ -29,15 +29,15 @@
 .thread-dialog-header h1 {
     margin: 0;
     color: var(--text-color);
-    font-size: 1.55rem;
+    font-size: var(--type-section);
     line-height: 1.2;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .thread-dialog-header p {
     margin: 5px 0 0;
     color: var(--text-muted);
-    font-size: .92rem;
+    font-size: var(--type-label);
     line-height: 1.45;
 }
 
@@ -79,10 +79,10 @@
 }
 
 .actions mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .loading-state {
@@ -93,8 +93,8 @@
     place-items: center;
     padding: 28px;
     color: var(--text-muted);
-    font-size: .9rem;
-    font-weight: 800;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 .loading-state mat-spinner {
@@ -117,10 +117,6 @@
     .dialog-icon {
         width: 40px;
         height: 40px;
-    }
-
-    .thread-dialog-header h1 {
-        font-size: 1.35rem;
     }
 
     .thread-dialog-body {
