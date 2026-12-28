@@ -66,9 +66,27 @@ make test
 
 ## Production auto-deploy
 
-Merges to `main` are deployed by GitHub Actions after `make test` passes. The
-workflow SSHes into the production VM, updates the repo, and runs the existing
-`make deploy-prod` target.
+GitHub Actions runs the backend and gateway tests, Angular production build,
+Playwright suite and production image build in parallel. All five must pass
+before a push to `main` can deploy. PRs never deploy.
+
+Run `npm ci` in `front-end` to install the locked dependencies. Commit
+`package-lock.json` alongside dependency changes. CI caches downloaded packages
+by lockfile. For the same UI setup as CI, start the API services from the repo
+root, then let Playwright start and stop Angular on the host.
+
+```sh
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build gateway auto-approval
+cd front-end
+npm ci
+npx playwright install --with-deps chromium
+PLAYWRIGHT_SERVE_FRONTEND=1 npm run e2e:playwright
+```
+
+The production VM still builds locally. `make deploy-prod` finishes building
+before it stops the running containers. It then restarts the stack and GitHub
+checks the public frontend and API. A restart still interrupts service. The
+Compose volume for Caddy certificates must be preserved.
 
 Configure these GitHub repository secrets before enabling production deploys:
 

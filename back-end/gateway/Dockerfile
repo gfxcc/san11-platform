@@ -2,8 +2,10 @@ FROM golang:1.21.3
 
 WORKDIR /app
 
-COPY ./go.mod /app/go.mod
+COPY go.mod go.sum ./
+RUN go mod download
+
 COPY ./main.go /app/main.go
 COPY ./gen /app/gen
 
-RUN go mod tidy
+RUN go build -mod=readonly -o /usr/local/bin/san11-gateway main.go

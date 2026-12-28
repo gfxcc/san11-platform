@@ -119,7 +119,10 @@ down-prod:
 	docker compose -f compose.yaml -f compose.prod.yaml down
 
 .PHONY: deploy-prod
-deploy-prod: down-prod build-prod up-prod
+# Finish cold builds (including dependency changes) before stopping services.
+deploy-prod: build-prod
+	$(MAKE) down-prod
+	$(MAKE) up-prod
 
 .PHONY: logs-prod
 logs-prod:
