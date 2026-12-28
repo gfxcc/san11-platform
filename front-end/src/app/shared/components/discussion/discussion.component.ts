@@ -1,5 +1,5 @@
 import { Component, ElementRef, Input, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { LazyDialogService } from 'src/app/common/lazy-dialog.service';
 import { PageEvent } from '@angular/material/paginator';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -7,9 +7,9 @@ import { NotificationService } from 'src/app/common/notification.service';
 import { ProgressService } from 'src/app/progress.service';
 import { San11PlatformServiceService } from 'src/app/service/san11-platform-service.service';
 import { ListThreadsRequest, ListThreadsResponse, Thread } from 'src/proto/san11-platform.pb';
-import { CreateThreadComponent } from './create-thread/create-thread.component';
 
 @Component({
+  providers: [LazyDialogService],
   selector: 'app-discussion',
   templateUrl: './discussion.component.html',
   styleUrls: ['./discussion.component.css']
@@ -29,7 +29,7 @@ export class DiscussionComponent implements OnInit {
   constructor(
     private elementRef: ElementRef,
     private router: Router,
-    private dialog: MatDialog,
+    private dialog: LazyDialogService,
     public san11pkService: San11PlatformServiceService,
     private notificationService: NotificationService,
     public progressService: ProgressService,
@@ -95,11 +95,14 @@ export class DiscussionComponent implements OnInit {
   }
 
   createThread() {
-    this.dialog.open(CreateThreadComponent, {
-      panelClass: 'app-responsive-dialog',
-      data: {
-        parent: this.parent,
-      }
-    });
+    this.dialog.open(
+      () => import('./create-thread/create-thread.component').then(m => m.CreateThreadComponent),
+      {
+        panelClass: 'app-responsive-dialog',
+        data: {
+          parent: this.parent,
+        }
+      },
+    );
   }
 }

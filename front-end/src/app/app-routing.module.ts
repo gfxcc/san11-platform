@@ -2,14 +2,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { RegisterComponent } from './account-management/register/register.component';
 import { SigninComponent } from './account-management/signin/signin.component';
-import { PackageDetailComponent } from "./package-management/package-detail/package-detail.component";
-import { PackageResolverService } from "./package-management/package-detail/package-resolver.service";
-import { CreateNewComponent } from './shared/components/create-new/create-new.component';
 import { DashboardComponent } from './shared/components/dashboards/dashboard/dashboard.component';
-import { ThreadDetailComponent } from './shared/components/discussion/thread-detail/thread-detail.component';
 import { ThreadResolverService } from './shared/components/discussion/thread-detail/thread-resolver.service';
-import { AdminMessageBoardComponent } from './website-management/admin-message-board/admin-message-board.component';
-
+import { loadThreadDetail } from './shared/components/discussion/thread-detail/load-thread-detail';
 
 const routes: Routes = [
   { path: '', redirectTo: '/categories/1', pathMatch: 'full' },
@@ -19,25 +14,30 @@ const routes: Routes = [
   { path: 'signin', component: SigninComponent },
   { path: 'register', component: RegisterComponent },
 
-  { path: 'createNew', component: CreateNewComponent },
+  {
+    path: 'createNew',
+    loadComponent: () => import('./shared/components/create-new/create-new.component').then(m => m.CreateNewComponent),
+  },
+  { path: 'users', loadChildren: () => import('./user/user.module').then(m => m.UserModule) },
+  { path: 'settings', loadChildren: () => import('./settings/settings.module').then(m => m.SettingsModule) },
   {
     path: 'categories/:categoryId/packages/:packageId',
-    component: PackageDetailComponent,
-    resolve: { package: PackageResolverService }
+    pathMatch: 'full',
+    loadChildren: () => import('./package-management/package.module').then(m => m.PackageModule),
   },
   {
     path: 'categories/:categoryId/packages/:packageId/threads/:threadId',
-    component: ThreadDetailComponent,
+    loadComponent: loadThreadDetail,
     resolve: { thread: ThreadResolverService },
     children: [
       {
         path: 'comments/:commentId',
-        component: ThreadDetailComponent,
+        loadComponent: loadThreadDetail,
         resolve: { thread: ThreadResolverService },
         children: [
           {
             path: 'replies/:replyId',
-            component: ThreadDetailComponent,
+            loadComponent: loadThreadDetail,
             resolve: { thread: ThreadResolverService },
           }
         ],
@@ -51,7 +51,8 @@ const routes: Routes = [
 
   {
     path: 'admin-message-board',
-    component: AdminMessageBoardComponent
+    loadComponent: () => import('./website-management/admin-message-board/admin-message-board.component')
+      .then(m => m.AdminMessageBoardComponent),
   },
 
 

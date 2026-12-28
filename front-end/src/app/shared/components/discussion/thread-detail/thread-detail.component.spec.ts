@@ -8,7 +8,7 @@ describe('ThreadDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ThreadDetailComponent ]
+      imports: [ ThreadDetailComponent ]
     })
     .compileComponents();
   });

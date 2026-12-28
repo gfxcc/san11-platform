@@ -1,7 +1,9 @@
-import { Component, ElementRef, HostListener, Inject, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, NgForm, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import S3 from 'aws-sdk/clients/s3';
-import { Subscription, finalize } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { AngularMaterialModule } from 'src/app/angular-material.module';
+import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import { Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, NgForm, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { Observable, Subscription, finalize, from, switchMap } from 'rxjs';
 import { ProgressService } from 'src/app/progress.service';
 import { EditorService } from 'src/app/service/editor.service';
 import { isValidUrl } from 'src/app/utils/url_util';
@@ -20,8 +22,6 @@ import {
   MatDialog,
   MAT_DIALOG_DATA,
   MatDialogRef,
-  MatDialogTitle,
-  MatDialogContent,
 } from '@angular/material/dialog';
 
 
@@ -34,11 +34,14 @@ export interface VersionData {
   tags: string[]
 }
 @Component({
+  standalone: true,
+  imports: [CommonModule, AngularMaterialModule, ReactiveFormsModule, CKEditorModule],
+  providers: [EditorService],
   selector: 'app-create-new-version',
   templateUrl: './create-new-version.component.html',
   styleUrls: ['./create-new-version.component.css']
 })
-export class CreateNewVersionComponent implements OnInit {
+export class CreateNewVersionComponent implements OnInit, OnDestroy {
   @ViewChild('createVersionForm') createForm: NgForm;
   newBinaryForm: FormGroup;
 
@@ -124,7 +127,7 @@ export class CreateNewVersionComponent implements OnInit {
 
   get missingPublishRequirements(): string[] {
     const missing: string[] = [];
-    if (this.editorService.getData() === '') {
+    if (!this.newBinaryForm?.get('desc')?.value) {
       missing.push('更新日志');
     }
 
@@ -193,7 +196,7 @@ export class CreateNewVersionComponent implements OnInit {
 
   validateNewBinaryForm(): ValidatorFn {
     return (formGroup: FormGroup): ValidationErrors | null => {
-      if (this.editorService.getData() === '') {
+      if (!formGroup.get('desc').value) {
         return { 'descMissing': true };
       }
 
@@ -225,7 +228,7 @@ export class CreateNewVersionComponent implements OnInit {
   }
 
   onDescEditorChange(event) {
-    if (this.editorService.getData() === '') {
+    if (!this.newBinaryForm.get('desc').value) {
       this.autoCreateChecked = false;
     }
     this.newBinaryForm?.updateValueAndValidity();
@@ -261,22 +264,26 @@ export class CreateNewVersionComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.uploadSub?.unsubscribe();
+  }
+
   @ViewChild('fileInput') fileInputElement: ElementRef
   selectFile(files: FileList | null): void {
-    const file = files[0];
+    this.uploadSub?.unsubscribe();
+    this.newBinaryForm.get('fileUploaded').setValue(false);
+    this.upload = undefined;
+    this.file = undefined;
+    const file = files?.[0];
 
     if (file === undefined) {
-      this.file = undefined;
-      this.newBinaryForm.get('fileUploaded').setValue(false);
       return;
     } else if (file.size > GlobalConstants.maxBinarySize) {
       this.notificationService.warn(`上传文件不能超过 ${GlobalConstants.maxBinarySize / 1024 / 1024}MB`);
       this.fileInputElement.nativeElement.value = '';
-      this.newBinaryForm.get('fileUploaded').setValue(false);
       return;
     } else {
       this.file = file;
-      this.upload = undefined;
     }
 
     if (this.categoryId === '1') {
@@ -294,7 +301,6 @@ export class CreateNewVersionComponent implements OnInit {
   }
 
   uploadTmpFile(): void {
-    console.debug('uploadTmpFile');
     this.upload = {
       state: 'PENDING',
       progress: 0,
@@ -305,19 +311,35 @@ export class CreateNewVersionComponent implements OnInit {
     this.tmpUrl = filename;
     this.prevTime = new Date().getTime();
     this.oldbytes = 0;
-    if (!this.useAwsS3) {
-      console.debug('use GCS');
-      this.uploadSub = this.uploadService.upload(this.file, GlobalConstants.tmpBucket, filename).subscribe((upload) => {
+    // Network-link and GCS publications never need the AWS client.
+    const file = this.file;
+    const transfer = this.useAwsS3
+      ? from(import('aws-sdk/clients/s3')).pipe(
+          switchMap(({ default: S3 }) => this.uploadToS3(S3, file, filename)),
+        )
+      : this.uploadService.upload(file, GlobalConstants.tmpBucket, filename);
 
+    this.uploadSub = transfer.subscribe({
+      next: upload => {
         this.updateProgress(upload);
-
         if (upload.state === 'DONE') {
           this.newBinaryForm.get('fileUploaded').setValue(true);
         }
-      });
-    } else {
-      console.debug('use AWS S3');
-      const contentType = this.file.type;
+      },
+      error: () => {
+        this.upload = undefined;
+        this.fileInputElement.nativeElement.value = '';
+        this.notificationService.warn('上传失败，请重新选择文件或刷新页面后重试。');
+      },
+    });
+  }
+
+  private uploadToS3(
+    S3: typeof import('aws-sdk/clients/s3'),
+    file: globalThis.File,
+    filename: string,
+  ): Observable<Upload> {
+    return new Observable<Upload>(subscriber => {
       const bucket = new S3(
         {
           region: 'ap-east-1',
@@ -329,30 +351,35 @@ export class CreateNewVersionComponent implements OnInit {
       const params = {
         Bucket: GlobalConstants.tmpBucket,
         Key: filename,
-        Body: this.file,
-        ContentType: contentType
+        Body: file,
+        ContentType: file.type,
       };
-      bucket.upload(params).on('httpUploadProgress', (upload) => {
-        this.updateProgress({
+      const transfer = bucket.upload(params);
+      transfer.on('httpUploadProgress', ({ loaded, total }) => {
+        subscriber.next({
           state: 'IN_PROGRESS',
-          progress: upload.loaded * 100 / upload.total,
-          loaded: upload.loaded,
-          total: upload.total
+          progress: loaded * 100 / (total || file.size || 1),
+          loaded,
+          total: total || file.size,
         });
-      }).send((err, data) => {
-        if (err) {
-          console.log('There was an error uploading your file: ', err);
-          return false;
-        }
-        this.upload.state = 'DONE';
-        this.newBinaryForm.get('fileUploaded').setValue(true);
       });
-    }
+      let finished = false;
+      transfer.send(error => {
+        finished = true;
+        if (error) {
+          subscriber.error(error);
+          return;
+        }
+        subscriber.next({ state: 'DONE', progress: 100, loaded: file.size, total: file.size });
+        subscriber.complete();
+      });
+      return () => {
+        if (!finished) transfer.abort();
+      };
+    });
   }
 
   updateProgress(upload: Upload) {
-    console.log(upload);
-
     this.upload = upload;
     this.bytesReceied = upload.loaded / 1000000;
     this.currTime = new Date().getTime();
@@ -403,7 +430,7 @@ export class CreateNewVersionComponent implements OnInit {
     }
     let binary: Binary = new Binary({
       version: this.newVersion,
-      description: this.editorService.getData(),
+      description: this.newBinaryForm.value.desc,
       tag: this.tag,
     });
 

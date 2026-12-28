@@ -1,3 +1,7 @@
+import { CommonModule } from '@angular/common';
+import { AngularMaterialModule } from 'src/app/angular-material.module';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { TimelineModule } from 'primeng/timeline';
 import { SiteSettings } from 'src/proto/san11-platform.pb';
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -85,6 +89,8 @@ const EMPTY_ADMIN_SUMMARY: AdminOperationsSummary = {
 };
 
 @Component({
+  standalone: true,
+  imports: [CommonModule, AngularMaterialModule, SharedModule, TimelineModule],
   selector: 'app-admin-message-board',
   templateUrl: './admin-message-board.component.html',
   styleUrls: ['./admin-message-board.component.css']

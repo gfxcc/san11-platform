@@ -1,9 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { CreateThreadComponent } from '../shared/components/discussion/create-thread/create-thread.component';
-import { ThreadDetailComponent } from '../shared/components/discussion/thread-detail/thread-detail.component';
+import { loadThreadDetail } from '../shared/components/discussion/thread-detail/load-thread-detail';
 import { ThreadResolverService } from '../shared/components/discussion/thread-detail/thread-resolver.service';
-import { ArticleDetailComponent } from './article/article-detail/article-detail.component';
 import { ArticleResolverService } from './article/article-detail/article-resolver.service';
 import { ArticleListComponent } from './article/article-list/article-list.component';
 import { GeneralDiscussionComponent } from './general-discussion/general-discussion.component';
@@ -15,21 +13,22 @@ const routes: Routes = [
   },
   {
     path: 'discussion/create',
-    component: CreateThreadComponent,
+    loadComponent: () => import('../shared/components/discussion/create-thread/create-thread.component')
+      .then(m => m.CreateThreadComponent),
   },
   {
     path: 'discussion/threads/:threadId',
-    component: ThreadDetailComponent,
+    loadComponent: loadThreadDetail,
     resolve: { thread: ThreadResolverService },
   },
   {
     path: 'discussion/threads/:threadId/comments/:commentId',
-    component: ThreadDetailComponent,
+    loadComponent: loadThreadDetail,
     resolve: { thread: ThreadResolverService },
   },
   {
     path: 'discussion/threads/:threadId/comments/:commentId/replies/:replyId',
-    component: ThreadDetailComponent,
+    loadComponent: loadThreadDetail,
     resolve: { thread: ThreadResolverService },
   },
   {
@@ -38,7 +37,7 @@ const routes: Routes = [
   },
   {
     path: 'articles/:articleId',
-    component: ArticleDetailComponent,
+    loadComponent: () => import('./article/article-detail/article-detail.component').then(m => m.ArticleDetailComponent),
     resolve: { article: ArticleResolverService },
   }
 ];

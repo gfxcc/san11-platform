@@ -9,7 +9,7 @@ import { TimelineComponent } from "./timeline/timeline.component";
 
 const routes: Routes = [
   {
-    path: 'users/:userId',
+    path: ':userId',
     component: HomeComponent,
     resolve: { user: UserResolver },
     children: [

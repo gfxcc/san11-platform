@@ -382,6 +382,8 @@ pre {
     display: none;
 }
 
+/* Keep Save and Cancel in place when pressing them blurs the description. */
+.package-description-section-editing .ck.ck-editor .ck-editor__top,
 .ck.ck-editor:focus-within .ck-editor__top,
 .ck.ck-editor:has(.ck-focused) .ck-editor__top {
     display: block;
@@ -397,6 +399,7 @@ pre {
     border-top: 0;
 }
 
+.package-description-section-editing .ck.ck-editor .ck-editor__main,
 .ck.ck-editor:focus-within .ck-editor__main,
 .ck.ck-editor:has(.ck-focused) .ck-editor__main {
     border-top: 1px solid var(--border-color);
