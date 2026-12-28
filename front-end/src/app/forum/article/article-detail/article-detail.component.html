@@ -11,8 +11,8 @@
     </nav>
 
     <div class="article-layout">
-        <main class="article-main">
-            <article class="article-detail surface-panel app-detail-section">
+        <main class="article-main app-panel-stack">
+            <article class="article-detail app-detail-section">
                 <header class="detail-header">
                     <div class="title-edit-shell" [class.title-edit-shell-author]="isAuthor()">
                         <h1 #articleSubjectElement class="entry-title" [class.author-editable-title]="isAuthor()"
@@ -44,27 +44,27 @@
                 </section>
             </article>
 
-            <section class="comments-panel surface-panel app-detail-section">
+            <section class="comments-panel app-detail-section">
                 <app-comment-board [parent]="article.name"></app-comment-board>
             </section>
         </main>
 
-        <aside class="article-side-rail">
-            <section *ngIf="isAdmin() || isAuthor()" class="article-status-card surface-panel app-detail-section"
-                [ngClass]="'article-status-' + getArticleStatusTone()">
+        <aside class="article-side-rail app-panel-stack">
+            <section *ngIf="isAdmin() || isAuthor()" class="article-status-card app-status-card app-detail-section"
+                [ngClass]="'app-status-' + getArticleStatusTone()">
                 <app-panel-heading heading="内部状态" audience="authorOrAdmin" />
-                <span class="article-status-icon">
+                <span class="app-status-icon">
                     <mat-icon>{{getArticleStatusIcon()}}</mat-icon>
                 </span>
-                <div class="article-status-copy">
+                <div class="app-status-copy">
                     <strong>{{getArticleStatusLabel()}}</strong>
                     <p>{{getArticleStatusDescription()}}</p>
                 </div>
             </section>
 
             <section *ngIf="isAuthor()"
-                class="author-workspace role-workspace surface-panel app-detail-section">
-                <div class="detail-card-heading">
+                class="author-workspace role-workspace app-detail-section app-rail-card">
+                <div class="app-card-heading">
                     <app-panel-heading heading="作者工具" audience="author" />
                     <p>控制编辑模式；标题也可以在主栏直接点击修改。</p>
                 </div>
@@ -89,8 +89,8 @@
             </section>
 
             <section *ngIf="isAdmin()"
-                class="admin-workspace role-workspace surface-panel app-detail-section">
-                <div class="detail-card-heading">
+                class="admin-workspace role-workspace app-detail-section app-rail-card">
+                <div class="app-card-heading">
                     <app-panel-heading heading="状态管理" audience="admin" />
                     <p>处理文章公开状态和删除操作。正文内容由作者维护。</p>
                 </div>
@@ -115,7 +115,7 @@
                 </div>
             </section>
 
-            <section class="article-summary surface-panel app-detail-section">
+            <section class="article-summary app-detail-section app-rail-card">
                 <app-panel-heading heading="文章详情" />
                 <div class="summary-author">
                     <img [src]="this.user?.imageUrl | fullUrl : '128_128'" width="40" height="40" class="summary-avatar"

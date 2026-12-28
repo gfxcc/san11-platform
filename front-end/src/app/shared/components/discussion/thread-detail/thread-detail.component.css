@@ -2,12 +2,6 @@
     padding-top: 22px;
 }
 
-.thread-page-content {
-    display: grid;
-    gap: 18px;
-    min-width: 0;
-}
-
 .thread-breadcrumb {
     display: flex;
     align-items: center;
@@ -70,16 +64,12 @@
     gap: 18px;
 }
 
-.thread-title-block {
-    min-width: 0;
-}
-
 .panel-title {
     margin-bottom: 8px;
-    color: var(--primary-strong);
-    font-size: 1.05rem;
-    line-height: 1.35;
-    font-weight: 800;
+}
+
+.thread-title-block {
+    min-width: 0;
 }
 
 h1 {
@@ -402,14 +392,6 @@ h1 {
     flex: 0 0 9rem;
     width: 9rem;
     max-width: 9rem;
-}
-
-.comments-panel {
-    overflow: hidden;
-}
-
-.comments-header {
-    padding: 0 22px;
 }
 
 a {

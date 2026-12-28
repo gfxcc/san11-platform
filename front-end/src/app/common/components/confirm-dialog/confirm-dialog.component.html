@@ -1,21 +1,18 @@
-<section class="confirm-dialog">
-    <header class="confirm-dialog-header">
-        <span class="confirm-icon" [class.confirm-icon-danger]="data.danger" aria-hidden="true">
-            <mat-icon>{{data.icon || (data.danger ? 'warning' : 'help_outline')}}</mat-icon>
+<section class="ui-dialog">
+    <header class="ui-dialog-header">
+        <span class="ui-dialog-icon" [class.confirm-icon-danger]="data.danger" aria-hidden="true">
+            <mat-icon>{{ data.icon || (data.danger ? 'warning' : 'help_outline') }}</mat-icon>
         </span>
-        <div class="confirm-dialog-copy">
-            <h2>{{data.title}}</h2>
-            <p>{{data.message}}</p>
-        </div>
+        <h2 mat-dialog-title>{{ data.title }}</h2>
     </header>
-    <footer class="confirm-dialog-actions">
+    <p class="ui-dialog-body">{{ data.message }}</p>
+    <footer class="ui-dialog-actions">
         <button mat-stroked-button class="action-button action-secondary" type="button" (click)="close(false)">
-            {{data.cancelText || '取消'}}
+            {{ data.cancelText || '取消' }}
         </button>
-        <button mat-flat-button class="action-button confirm-action"
-            [class.confirm-action-danger]="data.danger" type="button" [color]="data.danger ? 'warn' : 'primary'"
-            (click)="close(true)">
-            {{data.confirmText || '确认'}}
+        <button mat-flat-button class="action-button" type="button" [color]="data.danger ? 'warn' : 'primary'"
+                (click)="close(true)">
+            {{ data.confirmText || '确认' }}
         </button>
     </footer>
 </section>

@@ -1,3 +1,9 @@
+:host {
+    display: block;
+    /* The open navigation drawer can leave a phone-sized panel on wider screens. */
+    container: version-panel / inline-size;
+}
+
 .mat-mdc-progress-bar {
     height: 3px;
     width: 100%;
@@ -17,17 +23,6 @@
     color: var(--text-muted);
     font-size: .82rem;
     font-weight: 750;
-}
-
-.head {
-    padding: 0 18px;
-}
-
-.head > .update-button {
-    border-radius: 999px;
-    min-height: 40px;
-    padding: 0 18px;
-    font-weight: 800;
 }
 
 .section-title {
@@ -66,34 +61,18 @@
     overflow: hidden;
 }
 
-@media (max-width: 40rem) {
-    .head {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 10px;
-        min-height: 0;
-        padding: 0 14px;
-    }
-
-    .head .example-spacer {
-        display: none;
-    }
-
+@container version-panel (max-width: 640px) {
     .section-title {
         gap: 8px;
     }
 
-    .update-button {
-        min-width: 40px;
+    .head > .update-button {
+        min-width: var(--ui-control-height);
         padding: 0;
+        font-size: 0;
     }
 
     .update-button mat-icon {
         margin: 0;
-    }
-
-    .update-button {
-        font-size: 0;
     }
 }

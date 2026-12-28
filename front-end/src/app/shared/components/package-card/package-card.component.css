@@ -9,10 +9,6 @@
 
 .package-card {
     height: 100%;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
     transition:
         border-color var(--animation-duration) var(--animation-timing-curve),
         box-shadow var(--animation-duration) var(--animation-timing-curve),
@@ -41,7 +37,6 @@
 
 .screenshot-frame {
     position: relative;
-    height: 198px;
     background:
         linear-gradient(135deg, rgba(47, 91, 234, .12), rgba(18, 128, 92, .08)),
         var(--surface-muted);
@@ -77,7 +72,6 @@
 .fit-image {
     position: absolute;
     inset: 0;
-    height: 198px;
     width: 100%;
     object-fit: cover;
     display: block;
@@ -361,21 +355,6 @@ mat-card-content p {
 }
 
 @media (max-width: 40rem) {
-    .package-card {
-        display: grid;
-        grid-template-columns: clamp(76px, 21vw, 88px) minmax(0, 1fr);
-        align-items: center;
-        gap: 12px;
-        padding: 10px;
-    }
-
-    .screenshot-frame {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1;
-        border-radius: var(--radius-sm);
-    }
-
     .fit-image {
         height: 100%;
     }

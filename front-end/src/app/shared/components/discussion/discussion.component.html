@@ -1,17 +1,20 @@
 <div class="main-container">
     <div class="table-wrapper app-list-panel">
         <div class="caption app-list-header" [class.caption-compact]="!showTitle" id=caption>
-            <div class="caption-title" *ngIf="showTitle">
-                <h3>
-                    {{this.displayName}}
-                </h3>
-            </div>
-            <span class="example-spacer"></span>
-            <button mat-flat-button color="primary" class="create-thread-button" matTooltip="新帖子"
-                (click)="createThread()">
-                <mat-icon>add</mat-icon>
-                <span>新帖子</span>
-            </button>
+            @if (showTitle) {
+                <app-panel-heading [heading]="displayName" />
+                <button mat-stroked-button class="create-thread-button action-button action-secondary"
+                    (click)="createThread()">
+                    <mat-icon>add</mat-icon>
+                    新帖子
+                </button>
+            } @else {
+                <button mat-flat-button color="primary" class="create-thread-button action-button action-primary"
+                    (click)="createThread()">
+                    <mat-icon>add</mat-icon>
+                    新帖子
+                </button>
+            }
         </div>
 
         <div *ngIf="isLoading" class="thread-loading">

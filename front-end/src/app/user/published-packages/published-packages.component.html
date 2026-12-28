@@ -1,8 +1,6 @@
 <div class="published-packages-panel app-list-panel">
 <div class="published-header app-list-header">
-    <div>
-        <h2>作品</h2>
-    </div>
+    <app-panel-heading heading="作品" />
     <span class="app-count-pill">{{publishedPackages.length}} 项资源</span>
 </div>
 <table *ngIf="publishedPackages.length > 0" mat-table [dataSource]="dataSource" class="table app-data-table">

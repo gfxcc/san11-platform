@@ -1,0 +1,87 @@
+/* Only opt-in dialogs use these Material tokens. Other overlays keep their own sizing. */
+.mat-mdc-dialog-panel:has(.ui-dialog) {
+    --mat-dialog-container-max-width: calc(100vw - 2 * var(--ui-gutter));
+    --mat-dialog-container-small-max-width: var(--mat-dialog-container-max-width);
+    --mat-dialog-container-elevation-shadow: var(--shadow-lg);
+    --mdc-dialog-container-shape: var(--radius-lg);
+    --mdc-dialog-container-color: var(--surface);
+}
+
+.ui-dialog {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-panel-gap);
+    width: min(var(--ui-dialog-width, 440px), calc(100vw - 2 * var(--ui-gutter)));
+    max-width: 100%;
+    max-height: calc(100vh - 2 * var(--ui-gutter));
+    max-height: calc(100dvh - 2 * var(--ui-gutter));
+    padding: var(--ui-gutter);
+    overflow-wrap: anywhere;
+}
+
+.ui-dialog-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ui-dialog-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ui-control-height);
+    height: var(--ui-control-height);
+    flex: none;
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    color: var(--primary-strong);
+}
+
+/* Keep mat-dialog-title's accessible label without Material's extra baseline spacer. */
+.ui-dialog-header .mat-mdc-dialog-title::before {
+    display: none;
+}
+
+.ui-dialog .ui-dialog-header .mat-mdc-dialog-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--text-color);
+    font: inherit;
+    font-size: 1.18rem;
+    font-weight: 850;
+    line-height: 1.35;
+}
+
+/* The body scrolls independently so long content never pushes the actions offscreen. */
+.ui-dialog-body {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.ui-dialog > mat-form-field {
+    min-width: 0;
+}
+
+.ui-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: var(--ui-panel-gap);
+    border-top: 1px solid var(--border-color);
+}
+
+.ui-dialog-actions button {
+    min-height: var(--ui-control-height);
+    height: auto;
+}
+
+@media (max-width: 40rem) {
+    .ui-dialog-actions button {
+        flex: 1 1 0;
+    }
+}

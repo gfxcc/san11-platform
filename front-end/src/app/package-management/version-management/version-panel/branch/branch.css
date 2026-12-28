@@ -5,15 +5,10 @@
 .recommended-version {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 18px;
+    gap: var(--ui-gutter);
     align-items: center;
-    margin: 18px;
-    padding: 18px;
-    border: 1px solid rgba(37, 99, 235, .18);
-    border-radius: var(--radius-lg);
-    background:
-        linear-gradient(135deg, rgba(37, 99, 235, .08), rgba(255, 255, 255, .96) 58%),
-        var(--surface);
+    padding: var(--ui-gutter);
+    background: linear-gradient(135deg, rgba(37, 99, 235, .055), transparent 60%);
 }
 
 .recommended-version-copy {
@@ -37,6 +32,7 @@
 
 .recommended-version h3 {
     margin: 8px 0 12px;
+    overflow-wrap: anywhere;
     color: var(--text-color);
     font-size: 1.45rem;
     line-height: 1.15;
@@ -58,7 +54,7 @@
 }
 
 .recommended-download {
-    min-height: 42px;
+    min-height: 44px;
 }
 
 .history-header {
@@ -66,7 +62,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 0 18px 12px;
+    border-top: 1px solid var(--border-color);
+    padding: var(--ui-gutter);
 }
 
 .history-header h3 {
@@ -178,7 +175,7 @@
     font-weight: 750;
 }
 
-@media (max-width: 40rem) {
+@container version-panel (max-width: 640px) {
     :host {
         display: block;
     }
@@ -202,9 +199,7 @@
     }
 
     .recommended-version {
-        grid-template-columns: 1fr;
-        margin: 14px;
-        padding: 14px;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .recommended-actions {
@@ -213,7 +208,11 @@
     }
 
     .recommended-actions .action-button {
-        flex: 1 1 150px;
+        flex: 1 1 130px;
+    }
+
+    .recommended-actions .recommended-download {
+        flex-basis: 100%;
     }
 
     .action-cluster {
@@ -225,5 +224,17 @@
     .row-menu-button {
         min-width: 0;
         padding: 0 10px;
+    }
+}
+
+@container version-panel (max-width: 336px) {
+    .recommended-meta {
+        gap: 6px;
+    }
+
+    .recommended-meta .meta-pill {
+        padding: 0 5px;
+        gap: 4px;
+        font-size: .8rem;
     }
 }

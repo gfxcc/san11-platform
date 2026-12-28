@@ -13,7 +13,7 @@ const audienceLabels = {
     @if (level === 3) {
       <h3>{{ heading }}</h3>
     } @else {
-      <h2>{{ heading }}</h2>
+      <h2 class="app-section-title">{{ heading }}</h2>
     }
     @if (audience) {
       <span class="permission-badge">
@@ -30,14 +30,10 @@ const audienceLabels = {
       gap: 6px 8px;
       min-width: 0;
     }
-    h2, h3 {
+    h3 {
       margin: 0;
-      color: var(--primary-strong);
-      font-size: 1.05rem;
       font-weight: 850;
       line-height: 1.35;
-    }
-    h3 {
       color: var(--text-muted);
       font-size: .9rem;
     }

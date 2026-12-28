@@ -1,4 +1,6 @@
 @import 'ckeditor5/ckeditor5.css';
+@import './styles/layout.css';
+@import './styles/dialog.css';
 @import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @media print {
@@ -575,8 +577,6 @@ pre {
 
 .clickable-card {
     transition: transform var(--animation-duration) var(--animation-timing-curve), box-shadow var(--animation-duration) var(--animation-timing-curve), border-color var(--animation-duration) var(--animation-timing-curve);
-    border-radius: var(--radius-md);
-    background: transparent;
     cursor: pointer;
 }
 
@@ -599,44 +599,6 @@ pre {
 
 .mat-mdc-card {
     border-radius: var(--radius-md) !important;
-}
-
-.surface-panel {
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    max-width: 100%;
-    min-width: 0;
-}
-
-.app-detail-section {
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-    max-width: 100%;
-    min-width: 0;
-}
-
-.app-section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 58px;
-    padding: 0 22px;
-    border-bottom: 1px solid var(--border-color);
-    background: var(--surface);
-}
-
-.app-section-title {
-    margin: 0;
-    color: var(--primary-strong);
-    font-size: 1.05rem;
-    line-height: 1.35;
-    font-weight: 800;
 }
 
 .app-detail-header {
@@ -662,13 +624,6 @@ pre {
     border-radius: var(--button-radius);
 }
 
-.app-confirm-dialog-panel .mat-mdc-dialog-surface {
-    overflow: visible;
-    border-radius: var(--radius-lg);
-    background: transparent;
-    box-shadow: none;
-}
-
 .app-responsive-dialog {
     max-width: min(720px, calc(100vw - 24px)) !important;
     width: auto;
@@ -678,26 +633,6 @@ pre {
 .app-responsive-dialog .mat-mdc-dialog-surface {
     max-width: min(720px, calc(100vw - 24px));
     overflow-x: hidden;
-}
-
-.app-list-panel {
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-    max-width: 100%;
-}
-
-.app-list-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 58px;
-    padding: 0 20px;
-    border-bottom: 1px solid var(--border-color);
-    background: var(--surface);
 }
 
 .app-data-table {
@@ -840,6 +775,13 @@ pre {
     background: var(--surface);
     color: var(--text-subtle);
     font-weight: 750;
+}
+
+/* An empty message within a panel does not need a second frame. */
+.app-list-panel > .app-empty-state,
+.app-detail-section .app-empty-state {
+    border: 0;
+    border-radius: 0;
 }
 
 .app-empty-state mat-icon {
@@ -1006,7 +948,7 @@ button.mat-mdc-chip-action {
 
 /* Button semantics: fill = priority, color = meaning, permission = surrounding surface. */
 .action-button {
-    min-height: 38px;
+    min-height: var(--ui-control-height);
     border-radius: var(--button-radius) !important;
     font-weight: 800;
     transition:
@@ -1135,16 +1077,6 @@ button.mat-mdc-chip-action {
 
     .page-wrapper {
         padding: 16px 12px;
-    }
-
-    .app-section-header,
-    .app-list-header {
-        align-items: center;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 10px;
-        min-height: 0;
-        padding: 14px;
     }
 
     .app-list-panel {

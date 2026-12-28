@@ -1,4 +1,4 @@
-<article class="article-card clickable-card" (click)="onClick()">
+<article class="article-card clickable-card app-card" (click)="onClick()">
     <div class="article-cover">
         <img [hidden]="this.loadingPreview" class="cover-image" [src]="getCoverImage()" [alt]="article.subject"
             (load)="this.loadingPreview=false;">

@@ -2,19 +2,6 @@
     margin-top: 16px;
 }
 
-.published-header h2 {
-    margin: 0;
-    color: var(--text-color);
-    font-size: 1.05rem;
-    font-weight: 800;
-}
-
-.published-header p {
-    margin: 4px 0 0;
-    color: var(--text-muted);
-    font-size: .88rem;
-}
-
 .package-name-cell {
     display: grid;
     gap: 3px;
