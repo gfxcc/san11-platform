@@ -129,7 +129,8 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: front-end
-        run: npm ci --prefer-offline --no-fund
+        # The frontend-build job already audits the same lockfile.
+        run: npm ci --prefer-offline --no-fund --no-audit
 
       - name: Install Playwright browser
         working-directory: front-end
@@ -144,6 +145,11 @@ jobs:
           PLAYWRIGHT_SERVE_FRONTEND: '1'
           NODE_OPTIONS: --max-old-space-size=4096
         run: npm run e2e:playwright
+
+      - name: Check compiled gateway against the development backend
+        run: |
+          docker compose -f compose.yaml -f compose.dev.yaml exec -T gateway \
+            curl --fail --silent --show-error --max-time 10 http://localhost:8081/v1/healthz | grep -q '"status":"ok"'
 
       - name: Dump container logs on failure
         if: failure()
