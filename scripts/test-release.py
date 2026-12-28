@@ -1,0 +1,220 @@
+"""Isolated Docker exercise: real Caddy reloads + disposable app and DB stand-ins."""
+import json
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import threading
+
+import release as deploy
+
+REPO = Path(__file__).resolve().parents[1]
+NAME = 'rolltest-' + str(os.getpid())
+os.environ.update(COMPOSE_PROJECT_NAME=NAME, COMPOSE_IGNORE_ORPHANS='1')
+DOMAIN = 'san11.test'
+BASE = deploy.BASE
+run, output = deploy.run, deploy.output
+
+
+def write(name, data):
+    path = Path(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data)
+
+
+def fixture():
+    # This directory is a new Git checkout with no production mounts or credentials.
+    run('git', 'init', '-q', '-b', 'main')
+    run('git', 'config', 'user.email', 'test@example.invalid')
+    run('git', 'config', 'user.name', 'Release test')
+    shutil.copy(REPO / 'compose.release.yaml', '.')
+    write('compose.prod.yaml', 'services: {}\n')
+    write('compose.yaml', '''
+services:
+  front-end:
+    build: ./front-end
+    environment:
+      DOMAIN: san11.test
+      NO_PROXY: "*"
+    ports: ["127.0.0.1::443", "127.0.0.1::8090"]
+  db:
+    image: busybox:1.37
+    command: sleep 1800
+    stop_grace_period: 1s
+  back-end:
+    build: ./back-end
+    command: sleep 1800
+    stop_grace_period: 1s
+    depends_on: [db, envoy]
+  auto-approval:
+    build: ./back-end
+    command: sleep 1800
+    stop_grace_period: 1s
+    depends_on: [db]
+  gateway:
+    build: ./back-end/gateway
+    stop_grace_period: 1s
+    depends_on: [back-end]
+  envoy:
+    image: caddy:2.6.4-alpine
+    command: caddy run --config /etc/envoy/Caddyfile
+    volumes: ["./back-end/envoy:/etc/envoy:ro"]
+    ports: ["127.0.0.1::8091"]
+''')
+    write('front-end/Dockerfile', '''FROM caddy:2.6.4-alpine
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY site /srv
+''')
+    caddy = (REPO / 'front-end/Caddyfile').read_text()
+    write('front-end/Caddyfile', caddy.replace('{\n', '{\n    local_certs\n', 1))
+    write('back-end/Dockerfile', 'FROM busybox:1.37\n')
+    write('back-end/gateway/Dockerfile', '''FROM busybox:1.37
+COPY curl /bin/curl
+COPY health /www/v1/healthz
+CMD ["httpd","-f","-p","8081","-h","/www"]
+''')
+    write('back-end/gateway/curl', '''#!/bin/sh
+case "$*" in
+    *ListTags) cat >/dev/null; wget -Y off -qO- http://envoy:8091/ ;;
+    *) wget -Y off -qO- http://127.0.0.1:8081/v1/healthz ;;
+esac
+''')
+    Path('back-end/gateway/curl').chmod(0o755)
+    for d in ['src', 'utils', 'envoy']:
+        write('back-end/' + d + '/placeholder', '')
+    write('back-end/envoy/Caddyfile', ':8091 {\n respond "grpc-status:0\r\n"\n}\n')
+    version('one', 'initial')
+    run('git', 'branch', 'candidate')
+    run(*BASE, 'up', '-d', '--build')
+    deploy.ROOT = Path.cwd()
+    deploy.STATE = Path('.git/releases').resolve()
+    deploy.STATE.mkdir()
+    deploy.DOMAIN = DOMAIN
+    deploy.DRAIN_SECONDS = 1
+    deploy.STOP_SECONDS = 1
+    deploy.PROJECT = NAME
+    deploy.EDGE = deploy.service(BASE, 'front-end')
+    deploy.DB = deploy.service(BASE, 'db')
+    os.environ['CREDENTIALS_DIR'] = str(Path('../credentials').resolve())
+    os.environ['CURL_CA_BUNDLE'] = str(deploy.STATE / 'root.crt')
+    deploy.retry(lambda: run('docker', 'cp', deploy.EDGE + ':/data/caddy/pki/authorities/local/root.crt',
+                             os.environ['CURL_CA_BUNDLE']))
+    port = output(*BASE, 'port', 'front-end', '443').split(':')[-1]
+    return port, output(*BASE, 'port', 'front-end', '8090').split(':')[-1]
+
+
+def version(web, api=None):
+    for js in Path('front-end/site').glob('*.js'):
+        js.unlink()
+    write('front-end/site/index.html', f'<app-root>{web}</app-root><script src="main-{web}.js"></script>')
+    write(f'front-end/site/main-{web}.js', web)
+    write('front-end/site/styles-test.css', 'body{}')
+    if api:
+        write('back-end/gateway/health', json.dumps({'status':'ok','version':api},separators=(',', ':')))
+    run('git', 'add', '.')
+    run('git', 'commit', '-qm', web)
+    return output('git', 'rev-parse', 'HEAD')
+
+
+def get(host, path):
+    return output('curl', '--noproxy', '*', '--max-time', '5', '-fsS',
+                  '--connect-to', f'{host}:443:127.0.0.1:{PORT}', 'https://' + host + path)
+
+
+def check(web, api):
+    assert f'>{web}</app-root>' in get(DOMAIN, '/')
+    assert json.loads(get('api.' + DOMAIN, '/v1/healthz'))['version'] == api
+
+
+def monitor():
+    while not stop.is_set():
+        try:
+            assert '<app-root>' in get(DOMAIN, '/')
+            assert json.loads(get('api.' + DOMAIN, '/v1/healthz'))['status'] == 'ok'
+            result = output('curl', '--noproxy', '*', '--max-time', '5', '-fsS',
+                            '--connect-to', f'::127.0.0.1:{RPC_PORT}',
+                            'https://api.san11.test:8090/san11_platform.San11Platform/ListTags')
+            assert 'grpc-status:0' in result
+            probes.append(True)
+        except Exception as exc:
+            errors.append(str(exc))
+        stop.wait(0.15)
+
+
+def exercise():
+    deploy.retry(lambda: check('one', 'initial'))
+    original = deploy.service(BASE, 'back-end')
+    # The fixture uses random loopback ports and the disposable local CA.
+    real_run = deploy.run
+    def local_port(*args, **kwargs):
+        if args[0] == 'curl':
+            port = RPC_PORT if args[-1].endswith('ListTags') else PORT
+            args = ('curl', '--connect-to', f'::127.0.0.1:{port}', *args[1:])
+        return real_run(*args, **kwargs)
+    deploy.run = local_port
+    monitor_thread.start()
+    run('git', 'switch', '-q', 'candidate')
+    web = version('two')
+    new = version('three', 'next')
+    fourth = version('four', 'last')
+    write('database/change.sql', '-- requires maintenance')
+    run('git', 'add', '.')
+    run('git', 'commit', '-qm', 'schema change')
+    migration = output('git', 'rev-parse', 'HEAD')
+    run('git', 'switch', '-q', 'main')
+    deploy.deploy(web)
+    check('two', 'initial')
+    assert get(DOMAIN, '/main-one.js') == 'one'
+    assert deploy.service(BASE, 'back-end') == original
+    deploy.finish(web, True)
+    deploy.deploy(new)
+    check('three', 'next')
+    deploy.finish(new, False)
+    check('two', 'initial')
+    assert deploy.service(BASE, 'auto-approval')
+    assert not (deploy.STATE / 'blue').exists()
+    deploy.deploy(new)
+    deploy.finish(new, True)
+    check('three', 'next')
+    deploy.deploy(fourth)
+    deploy.finish(fourth, True)
+    check('four', 'last')
+    assert not (deploy.STATE / 'blue').exists()
+    assert deploy.service(deploy.api_compose('green'), 'auto-approval')
+    try:
+        deploy.deploy(migration)
+    except ValueError as error:
+        assert 'maintenance' in str(error)
+    else:
+        raise AssertionError('A schema change must not be hot deployed')
+    check('four', 'last')
+    assert deploy.service(BASE, 'front-end') == deploy.EDGE
+    assert deploy.service(BASE, 'db') == deploy.DB
+    stop.set()
+    monitor_thread.join()
+    assert not errors, errors[:3]
+    assert len(probes) > 5
+    print(f'PASS: {len(probes)} homepage/REST/gRPC-Web probe rounds, zero failures',flush=True)
+
+
+if __name__ == '__main__':
+    stop = threading.Event()
+    probes, errors = [], []
+    monitor_thread = threading.Thread(target=monitor)
+    with tempfile.TemporaryDirectory() as temp:
+        os.chdir(temp)
+        Path('credentials').mkdir()
+        Path('test').mkdir()
+        os.chdir('test')
+        try:
+            PORT, RPC_PORT = fixture()
+            exercise()
+        finally:
+            stop.set()
+            if monitor_thread.is_alive():
+                monitor_thread.join()
+            for color in ['blue','green']:
+                if (deploy.STATE/color).exists():
+                    deploy.detach(color)
+            if Path('compose.yaml').exists():
+                run(*BASE, 'down', '-v')

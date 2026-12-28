@@ -1,0 +1,22 @@
+# Overlay used only by the app release helper. Each slot has its own network.
+# Caddy and PostgreSQL stay in the original Compose project.
+services:
+  back-end:
+    depends_on: !reset {}
+    volumes: !override
+      - ./back-end/src:/app:ro
+      - ./back-end/utils:/utils:ro
+      - ${CREDENTIALS_DIR:?}:/credentials:ro
+  envoy:
+    ports: !reset []
+    volumes: !override
+      - ./back-end/envoy:/etc/envoy:ro
+      - ${CREDENTIALS_DIR:?}:/credentials:ro
+  gateway:
+    depends_on: !reset {}
+  auto-approval:
+    depends_on: !reset {}
+    volumes: !override
+      - ./back-end/src:/app:ro
+      - ./back-end/utils:/utils:ro
+      - ${CREDENTIALS_DIR:?}:/credentials:ro

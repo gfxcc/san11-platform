@@ -166,6 +166,11 @@ jobs:
       - name: Build production images
         run: make build-prod
 
+      - name: Exercise release switch and rollback
+        run: |
+          CREDENTIALS_DIR=/tmp docker compose -f compose.yaml -f compose.prod.yaml -f compose.release.yaml config --quiet
+          python3 scripts/test-release.py
+
   deploy-prod:
     name: Deploy production
     needs:
@@ -191,6 +196,7 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Deploy on production VM
+        id: rollout
         run: |
           gcloud compute ssh \
             --quiet \
@@ -200,9 +206,8 @@ jobs:
             --command "set -euo pipefail
               cd '${GCP_PROD_REPO_PATH}'
               git fetch origin main
-              git checkout main
-              git pull --ff-only origin main
-              make deploy-prod"
+              test \$(git branch --show-current) = main
+              git show '${{ github.sha }}:scripts/release.py' | flock -n .git/release.lock python3 - deploy '${{ github.sha }}'"
 
       - name: Verify production frontend
         run: |
@@ -223,6 +228,20 @@ jobs:
             sleep 10
           done
           exit 1
+
+      - name: Confirm release or restore previous routes
+        if: always() && steps.rollout.outcome == 'success'
+        env:
+          RELEASE_RESULT: ${{ job.status == 'success' && 'success' || 'failure' }}
+        run: |
+          gcloud compute ssh \
+            --quiet \
+            --zone "${GCP_ZONE}" \
+            --project "${GCP_PROJECT_ID}" \
+            "${GCP_PROD_SSH_USER}@${GCP_PROD_INSTANCE}" \
+            --command "set -euo pipefail
+              cd '${GCP_PROD_REPO_PATH}'
+              git show '${{ github.sha }}:scripts/release.py' | flock -n .git/release.lock python3 - '${RELEASE_RESULT}' '${{ github.sha }}'"
 
       - name: Dump production diagnostics
         if: failure()
