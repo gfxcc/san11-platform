@@ -29,15 +29,15 @@
 .version-dialog-header h1 {
     margin: 0;
     color: var(--text-color);
-    font-size: 1.38rem;
+    font-size: var(--type-section);
     line-height: 1.2;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .version-dialog-header p {
     margin: 5px 0 0;
     color: var(--text-muted);
-    font-size: .92rem;
+    font-size: var(--type-label);
     line-height: 1.45;
 }
 
@@ -88,17 +88,17 @@
 
 .version-preview strong {
     color: var(--primary-strong);
-    font-size: 1.22rem;
+    font-size: var(--type-feature);
 }
 
 .version-preview small {
     margin-left: auto;
-    font-weight: 700;
+    font-weight: var(--weight-strong);
 }
 
 .section-label {
     color: var(--text-color);
-    font-weight: 800;
+    font-weight: var(--weight-strong);
 }
 
 .editor-frame {
@@ -117,7 +117,7 @@
 .file-section-hint {
     margin: 0;
     color: var(--text-muted);
-    font-size: .88rem;
+    font-size: var(--type-meta);
 }
 
 .version-tabs {
@@ -139,10 +139,10 @@
 }
 
 .file-name-button mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .upload-status-card {
@@ -154,7 +154,7 @@
     background:
         linear-gradient(135deg, rgba(37, 99, 235, .065), rgba(255, 255, 255, .96) 58%),
         var(--surface);
-    box-shadow: 0 10px 24px rgba(15, 23, 42, .06);
+    box-shadow: var(--shadow-sm);
 }
 
 .upload-status-header {
@@ -171,7 +171,7 @@
     width: 38px;
     height: 38px;
     flex: 0 0 auto;
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     background: rgba(37, 99, 235, .1);
     color: var(--primary-color);
     box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .14);
@@ -184,9 +184,9 @@
 }
 
 .upload-status-icon mat-icon {
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    font-size: var(--icon-md);
 }
 
 .upload-status-copy {
@@ -197,13 +197,13 @@
 
 .upload-status-copy strong {
     color: var(--text-color);
-    font-size: .94rem;
-    font-weight: 850;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 .upload-status-copy span {
     color: var(--text-muted);
-    font-size: .82rem;
+    font-size: var(--type-meta);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -212,8 +212,8 @@
 .upload-percent {
     margin-left: auto;
     color: var(--primary-strong);
-    font-size: 1.08rem;
-    font-weight: 900;
+    font-size: var(--type-title);
+    font-weight: var(--weight-strong);
     letter-spacing: -.02em;
 }
 
@@ -242,15 +242,15 @@
     border-radius: 999px;
     background: rgba(248, 250, 252, .86);
     color: var(--text-muted);
-    font-size: .84rem;
-    font-weight: 750;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 .publish-status mat-icon {
-    width: 17px;
-    height: 17px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     flex: 0 0 auto;
-    font-size: 17px;
+    font-size: var(--icon-action);
 }
 
 .publish-status span {
@@ -262,13 +262,13 @@
 .publish-status-ready {
     border-color: rgba(22, 163, 74, .18);
     background: rgba(22, 163, 74, .08);
-    color: #15803d;
+    color: var(--success-color);
 }
 
 .publish-status-error {
     border-color: rgba(239, 68, 68, .2);
     background: rgba(239, 68, 68, .08);
-    color: #dc2626;
+    color: var(--accent-color);
 }
 
 .actions button {

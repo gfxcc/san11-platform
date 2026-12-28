@@ -31,13 +31,13 @@
 
 .right>.header>.user-name {
     color: var(--text-color);
-    font-weight: 800;
+    font-weight: var(--weight-strong);
 }
 
 .right>.header>.create-time {
     margin-left: 4px;
     color: var(--text-subtle);
-    font-size: .82rem;
+    font-size: var(--type-meta);
 }
 
 .owner-badge {
@@ -52,8 +52,8 @@
         linear-gradient(135deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .34)),
         var(--identity-chip-bg);
     color: var(--identity-chip-text);
-    font-size: .75rem;
-    font-weight: 780;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
     line-height: 1.2;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .78);
     cursor: default;
@@ -77,10 +77,10 @@
 
 .icon {
     color: var(--text-subtle);
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
-    line-height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
+    line-height: var(--icon-action);
 }
 
 .reply-control-slot {

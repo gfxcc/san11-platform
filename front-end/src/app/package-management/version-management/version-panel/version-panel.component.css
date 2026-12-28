@@ -21,8 +21,8 @@
 .download-speed {
     margin: 6px 18px 0 0;
     color: var(--text-muted);
-    font-size: .82rem;
-    font-weight: 750;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 .section-title {
@@ -43,8 +43,8 @@
     border-radius: 999px;
     background: var(--surface-muted);
     color: var(--text-muted);
-    font-size: .78rem;
-    font-weight: 800;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
     white-space: nowrap;
 }
 

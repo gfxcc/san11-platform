@@ -33,9 +33,9 @@
 .create-header h1 {
     margin: 0;
     color: var(--text-color);
-    font-size: 1.85rem;
+    font-size: var(--type-page);
     line-height: 1.1;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .create-header p {
@@ -70,13 +70,13 @@
 
 .creation-review span {
     color: var(--text-muted);
-    font-size: .82rem;
-    font-weight: 700;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 .creation-review strong {
     color: var(--text-color);
-    font-size: 1.15rem;
+    font-size: var(--type-section);
 }
 
 .creation-review small {
@@ -99,9 +99,9 @@
 .quality-panel-copy h2 {
     margin: 0;
     color: var(--text-color);
-    font-size: 1.22rem;
+    font-size: var(--type-section);
     line-height: 1.25;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .quality-panel-copy p {
@@ -133,16 +133,16 @@
     height: 30px;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: rgba(100, 116, 139, .1);
     color: var(--text-muted);
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .quality-check-item span {
     min-width: 0;
     color: var(--text-color);
-    font-weight: 750;
+    font-weight: var(--weight-strong);
     line-height: 1.35;
 }
 
@@ -151,8 +151,8 @@
     border-radius: 999px;
     background: var(--surface-muted);
     color: var(--text-muted);
-    font-size: .74rem;
-    font-weight: 850;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .quality-check-required {
@@ -181,10 +181,10 @@
 }
 
 .create-actions mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .creation-roadmap {
@@ -205,14 +205,14 @@
     align-items: center;
     gap: 8px;
     color: var(--text-muted);
-    font-size: .88rem;
+    font-size: var(--type-meta);
 }
 
 .creation-roadmap mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     color: var(--primary-color);
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 @media (max-width: 40rem) {

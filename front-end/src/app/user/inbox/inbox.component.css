@@ -7,10 +7,10 @@
 }
 
 .inbox-header button mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .inbox-summary {
@@ -109,23 +109,23 @@
     height: 32px;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: rgba(255, 255, 255, .58);
-    font-size: 19px;
+    font-size: var(--icon-md);
 }
 
 .inbox-filter span {
     min-width: 0;
     overflow: hidden;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .inbox-filter strong {
     justify-self: end;
-    font-size: 1.1rem;
-    font-weight: 850;
+    font-size: var(--type-section);
+    font-weight: var(--weight-strong);
     font-variant-numeric: tabular-nums;
 }
 
@@ -201,8 +201,8 @@
 
 .inbox-empty strong {
     color: var(--text-color);
-    font-size: 1.04rem;
-    font-weight: 850;
+    font-size: var(--type-title);
+    font-weight: var(--weight-strong);
 }
 
 @media (max-width: 40rem) {

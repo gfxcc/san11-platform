@@ -12,8 +12,8 @@
     min-height: 38px;
     margin-bottom: 14px;
     color: var(--text-muted);
-    font-size: .9rem;
-    font-weight: 700;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 .article-breadcrumb a,
@@ -23,7 +23,7 @@
     gap: 5px;
     min-width: 0;
     padding: 6px 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     color: inherit;
     text-decoration: none;
 }
@@ -45,9 +45,9 @@
 }
 
 .article-breadcrumb mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .article-breadcrumb .breadcrumb-separator {
@@ -91,9 +91,9 @@
 .entry-title {
     margin: 0;
     color: var(--text-color);
-    font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+    font-size: var(--type-page);
     line-height: 1.12;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
     overflow-wrap: anywhere;
 }
 
@@ -103,7 +103,7 @@
     justify-content: center;
     max-width: 100%;
     padding: 8px 12px;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
     transition:
         background-color var(--animation-duration),
@@ -136,9 +136,9 @@
 }
 
 .inline-edit-cue mat-icon {
-    width: 17px;
-    height: 17px;
-    font-size: 17px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .title-edit-shell-author:hover .author-editable-title {
@@ -179,7 +179,7 @@
 
 .content-edit-frame {
     position: relative;
-    border-radius: 14px;
+    border-radius: var(--radius-md);
 }
 
 .author-editable-content {
@@ -215,9 +215,9 @@
 }
 
 .content-edit-cue mat-icon {
-    width: 17px;
-    height: 17px;
-    font-size: 17px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .author-editable-content:not(.content-editing):hover .content-edit-cue {
@@ -242,19 +242,19 @@
     border-radius: 999px;
     color: var(--primary-strong);
     background: rgba(37, 99, 235, .06);
-    font-size: .78rem;
-    font-weight: 800;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .title-edit-affordance mat-icon {
-    width: 15px;
-    height: 15px;
-    font-size: 15px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    font-size: var(--icon-sm);
 }
 
 .title-edit-affordance-active {
     border-color: rgba(5, 150, 105, .22);
-    color: #047857;
+    color: var(--success-color);
     background: rgba(5, 150, 105, .08);
 }
 
@@ -275,7 +275,7 @@
 .action-button {
     width: 100%;
     min-width: 0;
-    font-size: .86rem;
+    font-size: var(--type-meta);
 }
 
 .action-button mat-icon {
@@ -304,16 +304,16 @@
 .summary-author span {
     display: block;
     color: var(--text-subtle);
-    font-size: .72rem;
-    font-weight: 800;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .summary-author strong {
     display: block;
     margin-top: 2px;
     color: var(--text-color);
-    font-size: .95rem;
-    font-weight: 850;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 .summary-meta {
@@ -332,14 +332,14 @@
     border-radius: 999px;
     color: var(--text-muted);
     background: rgba(255, 255, 255, .72);
-    font-size: .82rem;
-    font-weight: 750;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 .meta-pill mat-icon {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    font-size: var(--icon-sm);
 }
 
 @media (max-width: 70rem) {
@@ -366,7 +366,7 @@
     }
 
     .article-breadcrumb {
-        font-size: .82rem;
+        font-size: var(--type-meta);
     }
 
     .detail-header {

@@ -18,12 +18,12 @@
 }
 
 .package-name-cell strong {
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .package-name-cell small {
     color: var(--text-muted);
-    font-size: .8rem;
+    font-size: var(--type-caption);
 }
 
 .package-name-cell:hover strong {
@@ -38,14 +38,14 @@
     border-radius: 999px;
     background: var(--surface-muted);
     color: var(--text-muted);
-    font-size: .78rem;
-    font-weight: 850;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
     white-space: nowrap;
 }
 
 .status-pill-normal {
     background: rgba(5, 150, 105, .1);
-    color: #047857;
+    color: var(--success-color);
 }
 
 .status-pill-review {

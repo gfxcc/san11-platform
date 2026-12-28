@@ -101,8 +101,8 @@
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: .88rem;
-    font-weight: 800;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
     line-height: 1;
     cursor: pointer;
     transition:
@@ -124,7 +124,7 @@
 }
 
 .feedback-hover-dislike .feedback-dislike {
-    color: #475569;
+    color: var(--text-muted);
 }
 
 .feedback-button-active.feedback-like {
@@ -132,14 +132,14 @@
 }
 
 .feedback-button-active.feedback-dislike {
-    color: #475569;
+    color: var(--text-muted);
 }
 
 .feedback-button mat-icon {
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
-    line-height: 20px;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    font-size: var(--icon-md);
+    line-height: var(--icon-md);
     transform-origin: center;
 }
 

@@ -71,9 +71,9 @@
 .app-section-title {
     margin: 0;
     color: var(--primary-strong);
-    font-size: 1.05rem;
+    font-size: var(--type-section);
     line-height: 1.35;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .app-status-card {
@@ -95,15 +95,15 @@
     height: 38px;
     align-items: center;
     justify-content: center;
-    border-radius: 11px;
+    border-radius: var(--radius-md);
     background: rgba(100, 116, 139, .1);
     color: var(--text-muted);
 }
 
 .app-status-icon mat-icon {
-    width: 21px;
-    height: 21px;
-    font-size: 21px;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    font-size: var(--icon-md);
 }
 
 .app-status-copy {
@@ -115,14 +115,14 @@
 
 .app-status-copy strong {
     color: var(--text-color);
-    font-size: .96rem;
-    font-weight: 850;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 .app-status-copy p {
     margin: 3px 0 0;
     color: var(--text-muted);
-    font-size: .78rem;
+    font-size: var(--type-caption);
     line-height: 1.45;
 }
 
@@ -133,7 +133,7 @@
 
 .app-status-normal .app-status-icon {
     background: rgba(5, 150, 105, .12);
-    color: #047857;
+    color: var(--success-color);
 }
 
 .app-status-review {
@@ -143,7 +143,7 @@
 
 .app-status-review .app-status-icon {
     background: rgba(245, 158, 11, .15);
-    color: #b45309;
+    color: var(--warning-color);
 }
 
 .app-status-hidden {
@@ -170,7 +170,7 @@
 .app-card-heading p {
     margin: 0;
     color: var(--text-muted);
-    font-size: .9rem;
+    font-size: var(--type-label);
     line-height: 1.5;
 }
 

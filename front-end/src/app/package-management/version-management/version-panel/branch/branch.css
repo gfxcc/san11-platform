@@ -20,23 +20,23 @@
     align-items: center;
     gap: 6px;
     color: var(--primary-strong);
-    font-size: .82rem;
-    font-weight: 850;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 .recommended-kicker mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .recommended-version h3 {
     margin: 8px 0 12px;
     overflow-wrap: anywhere;
     color: var(--text-color);
-    font-size: 1.45rem;
+    font-size: var(--type-feature);
     line-height: 1.15;
-    font-weight: 900;
+    font-weight: var(--weight-strong);
 }
 
 .recommended-meta {
@@ -69,14 +69,14 @@
 .history-header h3 {
     margin: 0;
     color: var(--text-color);
-    font-size: 1rem;
-    font-weight: 850;
+    font-size: var(--type-body);
+    font-weight: var(--weight-strong);
 }
 
 .history-header span {
     color: var(--text-muted);
-    font-size: .84rem;
-    font-weight: 750;
+    font-size: var(--type-meta);
+    font-weight: var(--weight-strong);
 }
 
 .version-table {
@@ -92,15 +92,15 @@
     padding: 0 10px;
     border-radius: 999px;
     color: var(--text-color);
-    font-weight: 750;
+    font-weight: var(--weight-strong);
 }
 
 .version-log-button mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 6px;
     color: var(--text-muted);
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .date-column,
@@ -116,7 +116,7 @@
 .muted-cell,
 .count-cell {
     color: var(--text-muted);
-    font-weight: 650;
+    font-weight: var(--weight-medium);
 }
 
 .align-right {
@@ -134,14 +134,14 @@
 .download-action {
     border-radius: 999px;
     min-height: 36px;
-    font-weight: 800;
+    font-weight: var(--weight-strong);
 }
 
 .download-action mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .row-menu-button {
@@ -151,14 +151,14 @@
     color: var(--text-muted);
     background: var(--surface-subtle);
     border-radius: 999px;
-    font-weight: 750;
+    font-weight: var(--weight-strong);
 }
 
 .row-menu-button mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .danger-menu-item mat-icon,
@@ -172,7 +172,7 @@
 
 .empty-branch p {
     margin: 0;
-    font-weight: 750;
+    font-weight: var(--weight-strong);
 }
 
 @container version-panel (max-width: 640px) {
@@ -235,6 +235,6 @@
     .recommended-meta .meta-pill {
         padding: 0 5px;
         gap: 4px;
-        font-size: .8rem;
+        font-size: var(--type-caption);
     }
 }

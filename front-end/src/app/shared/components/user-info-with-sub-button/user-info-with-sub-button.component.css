@@ -27,9 +27,9 @@
 .user-name {
     max-width: 100%;
     color: var(--text-color);
-    font-size: 1.18rem;
+    font-size: var(--type-section);
     line-height: 1.25;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -90,7 +90,7 @@
     border-radius: 0 0 999px 999px;
     background: rgba(17, 24, 39, .76);
     color: #fff;
-    font-size: .68rem;
+    font-size: var(--type-caption);
     opacity: 0;
     transition: opacity var(--animation-duration);
 }
@@ -101,9 +101,9 @@
 }
 
 .avatar-edit-label mat-icon {
-    width: 13px;
-    height: 13px;
-    font-size: 13px;
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+    font-size: var(--icon-xs);
 }
 
 .avatar-image {
@@ -123,9 +123,9 @@
     color: var(--text-muted);
     margin-right: 4px;
     text-transform: none;
-    font-size: .92rem;
+    font-size: var(--type-label);
     line-height: 1.3;
-    font-weight: 650;
+    font-weight: var(--weight-medium);
     white-space: nowrap;
 }
 
@@ -154,7 +154,7 @@
     min-width: 76px;
     padding: 0 16px;
     border-radius: 999px;
-    font-weight: 800;
+    font-weight: var(--weight-strong);
     transition:
         border-color var(--animation-duration) var(--animation-timing-curve),
         background-color var(--animation-duration) var(--animation-timing-curve),
@@ -163,9 +163,9 @@
 }
 
 .subscribe-section .subscribe-button mat-icon {
-    width: 17px;
-    height: 17px;
-    font-size: 17px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .subscribe-section .subscribe-bell {
@@ -178,7 +178,7 @@
 
 .subscribe-section .subscribe-button:hover:not(:disabled),
 .subscribe-section .subscribe-button:focus-visible:not(:disabled) {
-    box-shadow: 0 8px 18px rgba(37, 99, 235, .16);
+    box-shadow: var(--shadow-md);
     transform: translateY(-1px);
 }
 
@@ -386,7 +386,7 @@
 .subscribe-section .unsubscribe-button:hover {
     background: var(--surface-muted);
     color: var(--text-color);
-    box-shadow: 0 8px 18px rgba(16, 24, 40, .08);
+    box-shadow: var(--shadow-md);
 }
 
 .avatar-preview-panel {
@@ -416,7 +416,7 @@
 .avatar-preview-panel span {
     margin-top: 3px;
     color: var(--text-muted);
-    font-size: .82rem;
+    font-size: var(--type-meta);
 }
 
 .avatar-preview-panel button {

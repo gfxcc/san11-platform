@@ -32,10 +32,10 @@ const audienceLabels = {
     }
     h3 {
       margin: 0;
-      font-weight: 850;
+      font-weight: var(--weight-strong);
       line-height: 1.35;
       color: var(--text-muted);
-      font-size: .9rem;
+      font-size: var(--type-label);
     }
     .permission-badge {
       display: inline-flex;
@@ -44,16 +44,16 @@ const audienceLabels = {
       padding: 3px 8px;
       border-radius: 999px;
       background: rgba(100, 116, 139, .1);
-      color: #475569;
-      font-size: .75rem;
+      color: var(--text-muted);
+      font-size: var(--type-caption);
       line-height: 1.4;
-      font-weight: 600;
+      font-weight: var(--weight-medium);
       white-space: nowrap;
     }
     mat-icon {
-      width: 14px;
-      height: 14px;
-      font-size: 14px;
+      width: var(--icon-xs);
+      height: var(--icon-xs);
+      font-size: var(--icon-xs);
     }
   `],
 })

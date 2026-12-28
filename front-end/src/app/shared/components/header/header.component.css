@@ -14,7 +14,7 @@ mat-progress-bar {
     background: rgba(255, 255, 255, .92);
     color: var(--text-color);
     border-bottom: 1px solid var(--border-color);
-    box-shadow: 0 1px 0 rgba(17, 24, 39, .04), 0 10px 28px rgba(16, 24, 40, .08);
+    box-shadow: var(--shadow-sm);
     backdrop-filter: blur(18px);
 }
 
@@ -59,8 +59,8 @@ mat-progress-bar {
 }
 
 .website-title {
-    font-size: 1.08rem;
-    font-weight: 800;
+    font-size: var(--type-title);
+    font-weight: var(--weight-strong);
     color: var(--text-color);
     letter-spacing: 0;
     white-space: nowrap;
@@ -95,7 +95,7 @@ mat-progress-bar {
     border: 1px solid var(--border-color);
     outline: none;
     padding: 8px 48px 8px 46px;
-    font-size: 0.95rem;
+    font-size: var(--type-label);
     color: var(--text-color);
     transition: background-color var(--animation-duration) var(--animation-timing-curve), border-color var(--animation-duration) var(--animation-timing-curve), box-shadow var(--animation-duration) var(--animation-timing-curve);
 }
@@ -107,7 +107,7 @@ mat-progress-bar {
 }
 
 .statistic {
-    font-size: medium;
+    font-size: var(--type-body);
     margin-right: 20px;
 }
 
@@ -117,9 +117,9 @@ mat-progress-bar {
     right: 14px;
     transform: translateY(-50%);
     color: var(--text-subtle);
-    font-size: 20px;
-    height: 20px;
-    width: 20px;
+    font-size: var(--icon-md);
+    height: var(--icon-md);
+    width: var(--icon-md);
 }
 
 h5 {
@@ -129,7 +129,7 @@ h5 {
     margin-block-end: 0.83em;
     margin-inline-start: 0px;
     margin-inline-end: 0px;
-    font-weight: bold;
+    font-weight: var(--weight-strong);
 }
 
 .control-panel {
@@ -202,7 +202,7 @@ h5 {
     border: 1px solid rgba(17, 24, 39, .10);
     border-radius: var(--radius-md);
     background: rgba(255, 255, 255, .98);
-    box-shadow: 0 22px 60px rgba(15, 23, 42, .18), 0 4px 18px rgba(15, 23, 42, .08);
+    box-shadow: var(--shadow-lg);
     backdrop-filter: blur(18px);
 }
 
@@ -227,9 +227,9 @@ h5 {
 
 .message-panel-header p {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: var(--type-title);
     line-height: 1.2;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
     color: var(--text-color);
 }
 
@@ -237,14 +237,14 @@ h5 {
     display: block;
     margin-top: 4px;
     color: var(--text-muted);
-    font-size: .8rem;
-    font-weight: 750;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .message-panel-link {
     flex: 0 0 auto;
     border-radius: 999px;
-    font-weight: 800;
+    font-weight: var(--weight-strong);
 }
 
 .message-panel-placeholder {
@@ -263,28 +263,28 @@ h5 {
     justify-content: center;
     width: 44px;
     height: 44px;
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     background: rgba(37, 99, 235, .08);
     color: var(--primary-strong);
 }
 
 .message-panel-placeholder mat-icon {
-    width: 24px;
-    height: 24px;
-    font-size: 24px;
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+    font-size: var(--icon-lg);
 }
 
 .message-panel-placeholder strong {
     color: var(--text-color);
-    font-size: .94rem;
-    font-weight: 850;
+    font-size: var(--type-label);
+    font-weight: var(--weight-strong);
 }
 
 .message-panel-placeholder p {
     max-width: 270px;
     margin: 0 0 4px;
     color: var(--text-muted);
-    font-size: .86rem;
+    font-size: var(--type-meta);
     line-height: 1.45;
 }
 
@@ -314,7 +314,7 @@ h5 {
 .notification-button:hover {
     border-color: var(--glass-active-border) !important;
     background: var(--surface) !important;
-    box-shadow: 0 8px 20px rgba(16, 24, 40, .08);
+    box-shadow: var(--shadow-md);
 }
 
 .message-panel-footer {
@@ -329,13 +329,13 @@ h5 {
 
 .message-panel-footer button {
     border-radius: 999px;
-    font-weight: 800;
+    font-weight: var(--weight-strong);
 }
 
 .clear-notifications mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
+    font-size: var(--icon-action);
 }
 
 .account-user-card {
@@ -346,7 +346,7 @@ h5 {
     white-space: normal;
     word-wrap: break-word;
     line-height: 1.5rem;
-    font-size: 1.25rem;
+    font-size: var(--type-section);
 }
 
 @media only screen and (max-width: 760px) {
@@ -370,7 +370,6 @@ h5 {
 
     .search-input {
         height: 38px;
-        font-size: 0.9rem;
     }
 
     .auth-actions {
@@ -408,8 +407,8 @@ h5 {
 .search-suggestion-header span,
 .search-suggestion-categories>span {
     color: var(--text-subtle);
-    font-size: .76rem;
-    font-weight: 850;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .search-suggestion-header button {
@@ -442,8 +441,8 @@ h5 {
     border-radius: 999px;
     background: var(--surface);
     color: var(--text-muted);
-    font-size: .8rem;
-    font-weight: 800;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
 }
 
 .search-suggestion-categories button:hover {
@@ -480,7 +479,7 @@ h5 {
 }
 
 .search-suggestions span {
-    font-weight: 800;
+    font-weight: var(--weight-strong);
 }
 
 .search-suggestions small {
@@ -490,7 +489,7 @@ h5 {
 .search-suggestion-empty {
     padding: 12px;
     color: var(--text-muted);
-    font-size: .84rem;
+    font-size: var(--type-meta);
     text-align: center;
 }
 
@@ -524,7 +523,7 @@ h5 {
         overscroll-behavior: contain;
         white-space: normal;
         overflow-wrap: anywhere;
-        font-size: 1rem;
+        font-size: var(--type-body);
         line-height: 1.45;
     }
 
@@ -582,7 +581,7 @@ h5 {
         display: block;
         overflow: hidden;
         text-overflow: ellipsis;
-        font-size: 1rem;
+        font-size: var(--type-body);
     }
 
     .brand-mark {

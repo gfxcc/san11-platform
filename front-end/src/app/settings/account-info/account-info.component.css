@@ -11,9 +11,9 @@
 .account-panel-header h1 {
     margin: 0;
     color: var(--text-color);
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: var(--type-page);
     line-height: 1.15;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .account-panel-header p {
@@ -73,16 +73,16 @@
 }
 
 .step-actions mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .step-note {
     margin: 0 0 14px;
     color: var(--text-muted);
-    font-size: .95rem;
+    font-size: var(--type-label);
     line-height: 1.5;
 }
 
@@ -95,7 +95,7 @@
 .update-summary p {
     margin: 0;
     color: var(--primary-strong);
-    font-weight: 750;
+    font-weight: var(--weight-strong);
 }
 
 @media (max-width: 48rem) {
@@ -129,5 +129,5 @@
 .account-field-heading span {
     margin-top: 2px;
     color: var(--text-muted);
-    font-size: .8rem;
+    font-size: var(--type-caption);
 }

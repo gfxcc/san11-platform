@@ -33,9 +33,9 @@
 .auth-brand h1 {
     margin: 0;
     color: var(--text-color);
-    font-size: 1.85rem;
+    font-size: var(--type-page);
     line-height: 1.1;
-    font-weight: 850;
+    font-weight: var(--weight-strong);
 }
 
 .auth-form,
@@ -65,16 +65,16 @@
 }
 
 .step-actions mat-icon {
-    width: 18px;
-    height: 18px;
+    width: var(--icon-action);
+    height: var(--icon-action);
     margin-right: 4px;
-    font-size: 18px;
+    font-size: var(--icon-action);
 }
 
 .step-note {
     margin: 0 0 14px;
     color: var(--text-muted);
-    font-size: .95rem;
+    font-size: var(--type-label);
     line-height: 1.5;
 }
 
@@ -84,14 +84,14 @@
     gap: 10px;
     margin-bottom: 14px;
     color: var(--text-muted);
-    font-weight: 750;
+    font-weight: var(--weight-strong);
 }
 
 .complete-state mat-icon {
-    width: 28px;
-    height: 28px;
+    width: var(--icon-illustration);
+    height: var(--icon-illustration);
     color: var(--success-color);
-    font-size: 28px;
+    font-size: var(--icon-illustration);
 }
 
 .complete-state p {
@@ -106,9 +106,5 @@
 
     .auth-panel {
         padding: 20px 16px;
-    }
-
-    .auth-brand h1 {
-        font-size: 1.55rem;
     }
 }
