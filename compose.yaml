@@ -58,7 +58,7 @@ services:
     build: ./back-end/gateway
     restart: always
     working_dir: /app
-    command: go run main.go
+    command: /usr/local/bin/san11-gateway
     depends_on:
       - back-end
 

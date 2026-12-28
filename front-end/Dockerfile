@@ -4,12 +4,11 @@ ARG ENV
 
 WORKDIR /app
 
-COPY package.json ./
-# Copy package-lock.json if it exists
-RUN if [ -f package-lock.json ]; then cp package-lock.json .; fi
+COPY package.json package-lock.json ./
+RUN npm ci --no-fund --no-audit
 
-RUN npm install
-COPY . .
+COPY angular.json tsconfig*.json ./
+COPY src ./src
 RUN npm run build -- --configuration=${ENV} --project=san11-platform
 
 # Stage 2: Serve with Caddy
