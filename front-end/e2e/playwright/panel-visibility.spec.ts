@@ -131,7 +131,16 @@ test('authors can open the version editor and revisit the package after lazy nav
   await page.locator('.meta-content').getByRole('button', { name: '编辑介绍' }).click();
   await intro.fill('资源介绍草稿');
   await expect(page.getByRole('button', { name: '保存介绍' })).toBeVisible();
-  await page.locator('.meta-content').getByRole('button', { name: '取消' }).click();
+  const cancel = page.locator('.meta-content').getByRole('button', { name: '取消' });
+  const editor = page.locator('#description-container .ck-editor');
+  const height = (await editor.boundingBox())!.height;
+  // A mouse press blurs the editor before the browser delivers the click.
+  await intro.blur();
+  await expect(editor.locator('.ck-editor__top')).toBeVisible();
+  expect((await editor.boundingBox())!.height).toBeCloseTo(height, 0);
+  await intro.focus();
+  await cancel.click();
+  await expect(cancel).toBeHidden();
   await expect(intro).not.toContainText('资源介绍草稿');
 
   await page.locator('app-sidebar').getByText('修改工具').click();
