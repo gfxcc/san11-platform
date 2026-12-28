@@ -1,6 +1,6 @@
 {
     email       ycao181@gmail.com
-    cert_issuer zerossl
+    # Use Caddy's default issuers (Let's Encrypt, then ZeroSSL).
 }
 
 {$DOMAIN} {

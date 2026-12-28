@@ -5,6 +5,9 @@ services:
     build:
       args:
         ENV: production
+    volumes:
+      # Keep Caddy's certificates, private keys and ACME accounts across deploys.
+      - caddy_prod_data:/data
 
   back-end:
     volumes:
@@ -27,3 +30,6 @@ services:
   envoy:
     volumes:
       - ../credentials:/credentials
+
+volumes:
+  caddy_prod_data:
