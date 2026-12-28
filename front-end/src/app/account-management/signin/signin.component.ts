@@ -139,7 +139,9 @@ export class SigninComponent implements OnInit {
 
     this.san11PlatformServiceService.sendVerificationCode(new SendVerificationCodeRequest({
       email: this.basicInfoForm.value.email
-    })).subscribe();
+    })).subscribe({
+      error: () => this.notificationService.warn('暂时无法确认验证码是否已发送。若未收到，请在倒计时结束后重试。')
+    });
 
     this.timeToResend = 60;
     this.timeToResendText = `${this.timeToResend}s`;

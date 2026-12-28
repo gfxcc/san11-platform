@@ -17,6 +17,7 @@ from app.protos import san11_platform_pb2 as pb
 from core.common.env import Env, get_env
 from core.common.visitor import visitor
 from core.errors.exceptions import InvalidArgument
+from integrations.notifications import ses
 from models.model_article import ModelArticle
 from models.model_binary import ModelBinary
 from models.model_comment import ModelComment
@@ -37,7 +38,7 @@ from core.url import get_full_url, get_image_url
 logger = logging.getLogger(os.path.basename(__file__))
 
 TESTING_RECEIVERS = ['ycao181@gmail.com']
-NOTIFIER_EMAIL_ADDRESS = 'no-reply@san11pk.org'
+NOTIFIER_EMAIL_ADDRESS = ses.SENDER
 EMAIL_TEMPLATE_FILE = Path(__file__).with_name('email_template.html')
 
 
@@ -68,7 +69,10 @@ class Notifier:
         )
         self._service = None
 
-    def send_email(self, message: MIMEMultipart) -> None:
+    def send_email(self, message: MIMEMultipart, *, notification: bool = False) -> None:
+        if get_env() == Env.PROD and ses.try_send(message, notification=notification):
+            return
+
         if not self._service_account_file:
             if get_env() == Env.PROD:
                 raise RuntimeError(
@@ -120,6 +124,7 @@ class Notifier:
 
 def send_email(receiver: str, subject: str, content: str) -> None:
     message = MIMEMultipart()
+    message['from'] = NOTIFIER_EMAIL_ADDRESS
     message['to'] = receiver
     message['subject'] = subject
     message.attach(MIMEText(content))
@@ -167,7 +172,8 @@ def notify(sender: ModelUser, receiver: ModelUser, content: str,
                             image_preview=image_preview,
                             actor_name=sender.username,
                             notification_type='站内动态',
-                            email_context=email_context))
+                            email_context=email_context),
+            notification=True)
 
 
 def create_message(receiver: str,

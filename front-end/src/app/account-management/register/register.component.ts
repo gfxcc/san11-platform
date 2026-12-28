@@ -132,7 +132,9 @@ export class RegisterComponent implements OnInit {
 
     this.san11pkService.sendVerificationCode(new SendVerificationCodeRequest({
       email: this.email.value
-    })).subscribe();
+    })).subscribe({
+      error: () => this.notificationService.warn('暂时无法确认验证码是否已发送。若未收到，请在倒计时结束后重试。')
+    });
 
     this.timeToResend = 60;
     this.timeToResendText = `${this.timeToResend}s`;
