@@ -14,24 +14,24 @@ from app.san11_platform_server import create_server
 from core.errors.exceptions import NotFound
 from handlers import user_handler
 from integrations.db import db_util
-from integrations.notifications import ses
+from integrations.notifications import mail_config, ses
 from integrations.notifications.notifier import Notifier
 
 
 @pytest.mark.skipif(not os.getenv('TEST_DATABASE_URL'), reason='PostgreSQL required')
-def test_ses_verification_resend_failure_and_rollback(tmp_path, monkeypatch):
+@pytest.mark.parametrize('mode', ['test', 'verification', 'all'])
+def test_ses_verification_resend_failure_and_rollback(monkeypatch, mode):
     # A single connection keeps the temporary table isolated to this test.
     pool = ThreadedConnectionPool(1, 1, os.environ['TEST_DATABASE_URL'])
     monkeypatch.setattr(db_util, '_pgpool', pool)
     with db_util.connection() as conn, conn.cursor() as cursor:
         cursor.execute('CREATE TEMP TABLE verification_codes (email text PRIMARY KEY, code text NOT NULL)')
-    path = tmp_path / 'ses.json'
     address = 'player@example.org'
-    path.write_text(json.dumps(dict(mode='test', test_recipients=[address],
-                                    region='ap-southeast-1', access_key_id='test',
-                                    secret_access_key='dummy')))
+    config = {'mode': mode}
+    if mode == 'test':
+        config['test_recipients'] = [address]
     monkeypatch.setenv('STAGE', 'PROD')
-    monkeypatch.setenv('NOTIFIER_SES_CONFIG_FILE', str(path))
+    monkeypatch.setenv('NOTIFIER_USE_SES_ROLE', '1')
     monkeypatch.setenv('NOTIFIER_SERVICE_ACCOUNT_FILE', '/test/gmail.json')
     monkeypatch.setattr(user_handler, 'get_user_by_email', Mock(side_effect=NotFound()))
     gmail = Mock()
@@ -40,7 +40,13 @@ def test_ses_verification_resend_failure_and_rollback(tmp_path, monkeypatch):
     monkeypatch.setattr(Notifier, '_gmail_login', lambda self: gmail)
     client = Mock()
     client.send_raw_email.return_value = {'MessageId': 'ses'}
-    monkeypatch.setattr(ses, '_client', Mock(return_value=client))
+    ssm = Mock()
+    ssm.get_parameter.return_value = {'Parameter': {'Value': json.dumps(config)}}
+    monkeypatch.setattr(mail_config, '_clients', Mock(return_value=(ssm, client)))
+    monkeypatch.setattr(ses, 'delivery', mail_config.Delivery())
+    clock = Mock()
+    clock.monotonic.return_value = 10
+    monkeypatch.setattr(mail_config, 'time', clock)
     server = create_server(max_workers=1)
     port = server.add_insecure_port('127.0.0.1:0')
     server.start()
@@ -71,7 +77,8 @@ def test_ses_verification_resend_failure_and_rollback(tmp_path, monkeypatch):
             assert error.value.code() == grpc.StatusCode.FAILED_PRECONDITION
             assert 'provider unavailable' not in error.value.details()
             gmail_send.assert_not_called()
-            path.unlink()
+            ssm.get_parameter.return_value = {'Parameter': {'Value': '{"mode":"gmail"}'}}
+            clock.monotonic.return_value += 31
             stub.SendVerificationCode(pb.SendVerificationCodeRequest(email=address), timeout=5)
             gmail_send.assert_called_once()
             assert client.send_raw_email.call_count == 3

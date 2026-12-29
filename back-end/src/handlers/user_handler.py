@@ -20,7 +20,8 @@ from core.auth.user_util import verify_password
 from core.auth.session import Session
 from core.errors.exceptions import NotFound, Unauthenticated
 from integrations.db.db_util import run_sql_with_param, run_sql_with_param_and_fetch_one
-from integrations.notifications.notifier import Notifier, create_message, send_email
+from integrations.notifications.mail_config import Kind
+from integrations.notifications.notifier import Notifier, create_message
 
 VERIFICATION_CODES_TABLE = 'verification_codes'
 logger = logging.getLogger(os.path.basename(__file__))
@@ -112,7 +113,7 @@ class UserHandler(HandlerBase):
             link=None,
             notification_type='账号验证',
             footer_reason='你收到这封邮件，是因为你正在验证 San11 分享平台账号。',
-        ))
+        ), kind=Kind.VERIFICATION)
 
     def verify_email(self, email: str, verification_code: str, context) -> Tuple[bool, Optional[ModelUser]]:
         if not verify_code(email, verification_code):

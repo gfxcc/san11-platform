@@ -1,65 +1,48 @@
-# san11pk.org 邮件切换与回退
+# san11pk.org 发信切换与回退
 
-合并后默认继续使用 Gmail。API 和自动审核进程每次发信时都检查同一个可选文件。保留现有 Gmail 授权和域名 MX 记录。切换出站通道不迁移邮箱、历史邮件或 Workspace 数据。
+生产 API 和自动审核进程共用新加坡区 Parameter Store 的标准字符串参数 `/san11pk/production/mail`。初始值为 `{"mode":"gmail"}`。切换只影响新发起的邮件，保留 Google MX、账号和历史邮件。站内通知独立写入。
 
-## 先在 AWS 验证
+## 接入检查
 
-1. 在选定区域检查现有 SES 身份、账户状态、额度及抑制列表。以下示例选用新加坡。若域名已在其他区域验证，优先核实现有配置。域名验证、生产权限、额度和发送端点必须对应同一区域。
+1. 检查 SES 域名、区域、生产权限、抑制列表和发送额度。确认邮件只发送给主动请求邮件的用户，已配置退信和投诉处理。保留反馈转发邮箱，或在停用 Workspace 前切换到能收到反馈的其他渠道并验证。
 
    ```sh
    export AWS_REGION=ap-southeast-1
    aws sesv2 get-account --query '{Production:ProductionAccessEnabled,Sending:SendingEnabled,Quota:SendQuota,Suppression:SuppressionAttributes}'
-   aws sesv2 get-email-identity --email-identity san11pk.org --query '{Verified:VerifiedForSendingStatus,DKIM:DkimAttributes.Status,Tokens:DkimAttributes.Tokens}'
+   aws sesv2 get-email-identity --email-identity san11pk.org --query '{Verified:VerifiedForSendingStatus,DKIM:DkimAttributes.Status,Signing:DkimAttributes.SigningEnabled}'
+   aws ssm get-parameter --name /san11pk/production/mail --query 'Parameter.Version'
    ```
 
-2. 仅在身份不存在时，在 SES 中为 san11pk.org 创建域名身份并启用 Easy DKIM。在权威 DNS 中只添加控制台指定的三条 CNAME，保留原有 Google 记录。等待 Verified、DKIM SUCCESS 和签名启用。配置退信和投诉监控、账户抑制列表和费用告警。申请解除该区域沙盒限制，按实际情况说明验证码及订阅通知、偏好设置和退信投诉处理流程。沙盒中只能给已验证地址或 SES 模拟器发送。
-3. 为发送端单独创建最小权限的 API 身份，替换示例区域和账户号。使用专用密钥并定期轮换。不要使用 S3 凭据、SMTP 密码或管理员权限。下列策略只允许以站点指定地址发信。
-
-   ```json
-   {
-     "Version": "2012-10-17",
-     "Statement": [{
-       "Effect": "Allow",
-       "Action": "ses:SendRawEmail",
-       "Resource": "arn:aws:ses:ap-southeast-1:ACCOUNT_ID:identity/san11pk.org",
-       "Condition": {"StringEquals": {"ses:FromAddress": "no-reply@san11pk.org"}}
-     }]
-   }
-   ```
-
-## 在生产 VM 分阶段启用
-
-从仓库根目录操作。确认已部署包含 SES 支持的版本，且 Gmail 发信正常。密钥仅存放在 VM 的受限凭据目录，不进入 Git、日志、聊天或命令行参数。生产 Compose 已将 ../credentials 挂载为 /credentials。
-
-1. 以文件权限 0600 在该目录内准备 san11-ses.json.new，确保两个服务可读。将示例地址换成受控测试邮箱，先使用 test 模式。
-
-   ```json
-   {
-     "mode": "test",
-     "test_recipients": ["owner@example.org"],
-     "region": "ap-southeast-1",
-     "access_key_id": "REPLACE_ON_HOST",
-     "secret_access_key": "REPLACE_ON_HOST"
-   }
-   ```
-
-2. 在同一目录内原子替换，避免程序读取半写入文件。后续每次调整模式都用此操作。
+2. 生产 Compose 开启 `NOTIFIER_USE_SES_ROLE=1`。后端现有 AWS 身份仅用于调用 STS，账号内的 `san11pk-mailer` 角色只信任同账号的 `san11-platform-backend` IAM 用户，要求会话名 `san11pk-notifier`。不更改现有文件存储权限。临时会话有效期 1 小时，进程在第 50 分钟后的下一次刷新时重新申请。无需配置 SES 长期密钥。
+3. 角色的权限仅限以 `no-reply@san11pk.org` 使用新加坡区 `san11pk.org` 身份调用 `ses:SendRawEmail`，并对上述单个参数调用 `ssm:GetParameter`。修改参数需单独的运维权限。禁止在参数中写入密钥。沙盒阶段只使用经 SES 验证的测试邮箱。
+4. 可在生产 VM 仓库根目录执行以下只读检查。它验证两个服务获取临时凭据及解析当前参数的能力，不调用发信接口，不打印收件人或密钥。改动后还需确认真实服务进程已刷新配置。
 
    ```sh
-   chmod 600 ../credentials/san11-ses.json.new &&
-   mv ../credentials/san11-ses.json.new ../credentials/san11-ses.json
+   for svc in back-end auto-approval; do
+     docker compose -f compose.yaml -f compose.prod.yaml exec -T "$svc" python3.8 -m integrations.notifications.mail_config || exit 1
+   done
    ```
 
-3. test 只将指定地址的邮件送往 SES。用获准测试的 QQ、163 和 Gmail 邮箱验证注册、找回密码、改邮箱及评论通知。逐一确认日志出现 SES accepted、邮箱实际收到、DKIM 通过、中文内容和链接正确、验证码可用、重发后旧码失效。另用一个未列入名单的受控地址确认仍经 Gmail。检查垃圾箱和延迟。SES 接受请求不代表到达收件箱。
-4. 确认账户生产权限、日额度和每秒速率能覆盖峰值并留出验证码余量。先切换为 notifications，所有社区邮件走 SES，验证码继续使用 Gmail。观察 API 和自动审核进程日志、网站响应时间、退信和投诉。异常立即回退。
-5. 稳定后才启用 all，复测所有验证码和通知。观察至少一个正常流量高峰。确认收件、历史数据备份、身份登录、Cloud 管理权限和账单承诺已妥善处理后，再单独决定是否取消 Workspace。取消后 Gmail 回退将不可用。
+## 分阶段切换
 
-## 立即回退
+每次用完整 JSON 替换参数，等待至少 30 秒，并在下一阶段前验证实际邮件头、延迟、日志和错误率。缺失参数、读取失败、未知模式或格式错误时，在尝试发信前回到 Gmail。不要在测试名单里填入未经授权的第三方地址。
 
-保留 Gmail 配置期间，在 VM 仓库根目录执行以下命令。下一次投递恢复 Gmail，无需重启。再用受控邮箱验证。
+| 参数示例 | SES 接管内容 |
+| --- | --- |
+| `{"mode":"gmail"}` | 无 |
+| `{"mode":"test","test_recipients":["owner@example.org"]}` | 仅名单中明确匹配的地址，需替换为受控邮箱 |
+| `{"mode":"verification"}` | 仅用户主动请求的验证码 |
+| `{"mode":"notifications"}` | 仅启用邮件偏好的社区通知，验证码保留 Gmail |
+| `{"mode":"all"}` | 全部网站邮件 |
+
+先用 test 验证网站发出的验证码、中文主题、DKIM 和收件箱投递，再回退一次验证切换能力。只有在取得生产权限且确认邮件同意范围后才扩大流量。每秒和每日发送量要为验证码留有余量。注意区分 SES 接受了请求和用户实际收件。监控 `Mail configuration unavailable`、`SES delivery unconfirmed`、退信和投诉。超时时可能已经送达，禁止同一请求自动跨通道重发。
+
+## 回退
+
+在 Gmail 配置和授权有效时执行以下命令。等待缓存过期后用受控账号验证发件来源。回退不补发旧邮件。
 
 ```sh
-mv ../credentials/san11-ses.json "../credentials/san11-ses.disabled.$(date +%s)"
+aws ssm put-parameter --region ap-southeast-1 --name /san11pk/production/mail --type String --value '{"mode":"gmail"}' --overwrite
 ```
 
-配置文件缺失或无法解析时使用 Gmail。SES 请求超时后可能已被受理，因此不会自动重投。监控 `SES delivery unconfirmed` 和 `Cannot read valid SES configuration`。可选通知失败时保留站内消息并继续通知其他人，验证码失败时提示用户稍后重试。回退只影响新请求，不会补发先前的邮件。
+若 Parameter Store 不可用，可以将两个服务的 `NOTIFIER_USE_SES_ROLE` 设为 0 并重新部署。停用 Workspace 后 Gmail 回退将失效，需先验证独立的故障恢复方案。先核对收信、历史数据、云账号管理权限和订阅承诺，再单独处理 Workspace。

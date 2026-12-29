@@ -18,6 +18,7 @@ from core.common.env import Env, get_env
 from core.common.visitor import visitor
 from core.errors.exceptions import InvalidArgument
 from integrations.notifications import ses
+from integrations.notifications.mail_config import Kind
 from models.model_article import ModelArticle
 from models.model_binary import ModelBinary
 from models.model_comment import ModelComment
@@ -69,8 +70,8 @@ class Notifier:
         )
         self._service = None
 
-    def send_email(self, message: MIMEMultipart, *, notification: bool = False) -> None:
-        if get_env() == Env.PROD and ses.try_send(message, notification=notification):
+    def send_email(self, message: MIMEMultipart, *, kind: Kind = Kind.OTHER) -> None:
+        if get_env() == Env.PROD and ses.try_send(message, kind=kind):
             return
 
         if not self._service_account_file:
@@ -173,7 +174,7 @@ def notify(sender: ModelUser, receiver: ModelUser, content: str,
                             actor_name=sender.username,
                             notification_type='站内动态',
                             email_context=email_context),
-            notification=True)
+            kind=Kind.NOTIFICATION)
 
 
 def create_message(receiver: str,
