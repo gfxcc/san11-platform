@@ -82,7 +82,7 @@
                         <ng-template matStepLabel>2. 验证邮箱</ng-template>
                         <ng-template matStepContent>
                             <form class="auth-form" [formGroup]="emailVerificationForm">
-                                <p class="step-note">验证码已发送至 {{email.value}}</p>
+                                <p class="step-note">请查收 {{email.value}} 的验证码</p>
                                 <mat-form-field appearance="outline">
                                     <mat-label>验证码</mat-label>
                                     <input matInput autocomplete="off" formControlName="verificationCode">
