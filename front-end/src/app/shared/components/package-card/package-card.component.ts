@@ -36,7 +36,6 @@ export class PackageCardComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor(
     private notificationService: NotificationService,
-    private router: Router,
     private dialog: MatDialog,
     private sanitizer: DomSanitizer,
     private san11PlatformServiceService: San11PlatformServiceService,
@@ -132,10 +131,6 @@ export class PackageCardComponent implements OnInit, OnChanges, OnDestroy {
 
   isAuthor() {
     return this.package.authorId === localStorage.getItem('userId');
-  }
-
-  onClick() {
-    this.router.navigate(this.package.name.split('/'));
   }
 
   getStatusName() {
