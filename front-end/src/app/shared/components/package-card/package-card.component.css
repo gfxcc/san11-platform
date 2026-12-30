@@ -2,9 +2,15 @@
     display: block;
     height: 100%;
     border-radius: var(--radius-md);
-    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
     transition: transform 180ms var(--animation-timing-curve);
     will-change: transform;
+}
+
+.resource-card:focus-visible {
+    outline: 3px solid var(--primary-strong);
+    outline-offset: 3px;
 }
 
 .package-card {

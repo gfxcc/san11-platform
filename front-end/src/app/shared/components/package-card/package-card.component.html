@@ -1,4 +1,4 @@
-<article class="resource-card clickable-card" (click)="onClick()">
+<a class="resource-card clickable-card" [routerLink]="'/' + package.name" [attr.aria-label]="package.packageName">
     <mat-card appearance="outlined" class="package-card app-card app-resource-card">
         <div class="screenshot-frame app-card-media">
             <div class="animated-background screenshot" [class.screenshot-settled]="screenshotLoaded"></div>
@@ -17,7 +17,7 @@
                 <div class="author-avatar">
                     <div [hidden]="!this.displayAuthorImgLoading" class="animated-background author-image"></div>
                     <img [hidden]="this.displayAuthorImgLoading" [src]="authorImage"
-                        (load)="this.displayAuthorImgLoading=false;" class="author-image">
+                        (load)="this.displayAuthorImgLoading=false;" class="author-image" alt="">
                 </div>
                 <div class="title-block">
                     <h2>{{package.packageName}}</h2>
@@ -45,4 +45,4 @@
             </div>
         </mat-card-content>
     </mat-card>
-</article>
+</a>
