@@ -206,7 +206,7 @@ jobs:
             --command "set -euo pipefail
               cd '${GCP_PROD_REPO_PATH}'
               git fetch origin main
-              test \$(git branch --show-current) = main
+              test \"\$(git symbolic-ref -q HEAD)\" = refs/heads/main
               git show '${{ github.sha }}:scripts/release.py' | flock -n .git/release.lock python3 - deploy '${{ github.sha }}'"
 
       - name: Verify production frontend
