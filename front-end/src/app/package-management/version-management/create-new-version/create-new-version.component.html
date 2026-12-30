@@ -9,7 +9,7 @@
         </div>
     </header>
 
-    <form class="form" [formGroup]="newBinaryForm" (ngSubmit)="onNewBinaryFormSubmit()">
+    <form class="form" [attr.inert]="publishing ? '' : null" [formGroup]="newBinaryForm" (ngSubmit)="onNewBinaryFormSubmit()">
         <div class="field-stack">
             <mat-form-field appearance="outline">
                 <mat-label>发布分支</mat-label>
@@ -94,6 +94,8 @@
                             <mat-icon>attach_file</mat-icon>
                             {{ file ? file.name : '选择文件' }}
                         </button>
+                        <button *ngIf="file && !upload" type="button" mat-stroked-button
+                            (click)="uploadTmpFile()">重新上传</button>
                     </div>
 
                     <div class="upload-status-card" *ngIf="upload">
@@ -118,18 +120,18 @@
         </mat-tab-group>
 
         <div class="actions">
-            <div class="publish-status"
-                [class.publish-status-ready]="newBinaryForm.valid"
-                [class.publish-status-error]="formSubmitted && newBinaryForm.invalid">
-                <mat-icon>{{newBinaryForm.valid ? 'check_circle' : (formSubmitted ? 'error_outline' : 'info')}}</mat-icon>
+            <div class="publish-status" [attr.role]="publishError ? 'alert' : 'status'"
+                [class.publish-status-ready]="!publishError && !publishing && newBinaryForm.valid"
+                [class.publish-status-error]="publishError || (formSubmitted && newBinaryForm.invalid)">
+                <mat-icon>{{publishError ? 'error_outline' : (newBinaryForm.valid && !publishing ? 'check_circle' : 'info')}}</mat-icon>
                 <span>{{publishStatusText}}</span>
             </div>
 
             <span class="example-spacer"></span>
-            <button mat-stroked-button type="button" (click)="onCancel()" class="action-button action-secondary">取消</button>
-            <button type="submit" [disabled]="!newBinaryForm.valid" mat-flat-button color="primary">
+            <button mat-stroked-button type="button" [disabled]="publishing" (click)="onCancel()" class="action-button action-secondary">取消</button>
+            <button type="submit" [disabled]="publishing || !newBinaryForm.valid" mat-flat-button color="primary">
                 <mat-icon>publish</mat-icon>
-                发布版本
+                {{publishing ? '发布中…' : '发布版本'}}
             </button>
         </div>
     </form>
