@@ -1,7 +1,7 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
-import { combineLatest, delay, finalize } from 'rxjs';
+import { combineLatest, delay, finalize, Subject, takeUntil } from 'rxjs';
 import { GlobalConstants } from 'src/app/common/global-constants';
 import { InteractionService } from 'src/app/common/interaction.service';
 import { ProgressService } from 'src/app/progress.service';
@@ -24,7 +24,7 @@ const demoLoadingDelayMs = environment.production ? 0 : 450;
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   @Input() packages: Package[];
   @Input() showCatalogHeader = true;
   listRequest: ListPackagesRequest = undefined;
@@ -44,6 +44,9 @@ export class DashboardComponent implements OnInit {
   isLoadingPackages = false;
   skeletonCards = Array.from({ length: 6 });
   private packageLoadRequests = 0;
+  private readonly routeChanged = new Subject<void>();
+  private readonly destroyed = new Subject<void>();
+  searchFailed = false;
 
   constructor(
     private notificationService: NotificationService,
@@ -65,7 +68,11 @@ export class DashboardComponent implements OnInit {
       (params, qparams, parentParams) => ({ params, qparams, parentParams }));
 
     if (this.packages == undefined) {
-      obsComb.subscribe(ap => {
+      obsComb.pipe(takeUntil(this.destroyed)).subscribe(ap => {
+        this.routeChanged.next();
+        this.searchFailed = false;
+        this.listRequest = undefined;
+        this.packages = undefined;
         const categoryId = ap.params['categoryId'];
         const tagId = ap.qparams['tagId'];
         const query = ap.qparams['query']
@@ -98,12 +105,19 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.destroyed.next();
+    this.destroyed.complete();
+    this.routeChanged.next();
+    this.routeChanged.complete();
+  }
+
   loadPackages(): void {
     // this._eventEmiter.sendMessage({ categoryId: request.categoryId });
     this.beginPackageLoad();
     this.progressService.loading();
     this.san11pkService.listPackages(this.listRequest)
-      .pipe(delay(demoLoadingDelayMs), finalize(() => {
+      .pipe(delay(demoLoadingDelayMs), takeUntil(this.routeChanged), finalize(() => {
         this.endPackageLoad();
         this.progressService.complete();
       }))
@@ -124,6 +138,7 @@ export class DashboardComponent implements OnInit {
     }
 
     this.san11pkService.listTags(new ListTagsRequest({ parent: `categories/${this.currentCategoryId}` }))
+      .pipe(takeUntil(this.routeChanged))
       .subscribe({
         next: resp => {
           this.tags = resp.tags || [];
@@ -143,7 +158,7 @@ export class DashboardComponent implements OnInit {
       filter: `author_id=${userId}`,
       orderBy: this.selectedOrder,
     }))
-      .pipe(delay(demoLoadingDelayMs), finalize(() => {
+      .pipe(delay(demoLoadingDelayMs), takeUntil(this.routeChanged), finalize(() => {
         this.endPackageLoad();
         this.progressService.complete();
       }))
@@ -161,10 +176,11 @@ export class DashboardComponent implements OnInit {
 
 
   searchPackages(query: string): void {
+    this.searchFailed = false;
     this.beginPackageLoad();
     this.progressService.loading();
     this.san11pkService.searchPackages(query, 0, '')
-      .pipe(delay(demoLoadingDelayMs), finalize(() => {
+      .pipe(delay(demoLoadingDelayMs), takeUntil(this.routeChanged), finalize(() => {
         this.endPackageLoad();
         this.progressService.complete();
       }))
@@ -172,8 +188,9 @@ export class DashboardComponent implements OnInit {
         next: (resp: SearchPackagesResponse) => {
           this.packages = resp.packages;
         },
-        error: error => {
-          this.notificationService.warn(`搜索失败: ${error.statusMessage}`);
+        error: () => {
+          this.packages = [];
+          this.searchFailed = true;
         },
       });
   }
@@ -314,6 +331,7 @@ export class DashboardComponent implements OnInit {
   }
 
   get emptyStateText(): string {
+    if (this.searchFailed) return '请检查网络连接后重试。';
     if (this.currentQuery) {
       return '换个关键词，或先切到常用分类继续找。';
     }
@@ -326,6 +344,7 @@ export class DashboardComponent implements OnInit {
   }
 
   get emptyStateTitle(): string {
+    if (this.searchFailed) return '暂时无法获取搜索结果';
     if (this.currentQuery) {
       return '没有找到匹配资源';
     }
@@ -338,6 +357,7 @@ export class DashboardComponent implements OnInit {
   }
 
   get emptyStateIcon(): string {
+    if (this.searchFailed) return 'error_outline';
     if (this.currentQuery) {
       return 'search_off';
     }

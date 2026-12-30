@@ -15,7 +15,7 @@
             <mat-icon class="search-icon">search</mat-icon>
             <input #searchInput [(ngModel)]="this.searchQuery" type="text" spellcheck="false" autocomplete="off"
                 placeholder="搜索工具、MOD 或插件" (ngModelChange)="this.searchChanged()"
-                (focus)="openSearchPanel()" (keydown.enter)="submitSearch()" class="search-input">
+                (focus)="searchChanged()" (keydown.enter)="submitSearch()" class="search-input">
             <mat-icon matTooltip="支持 工具名" class="help-icon">help_outline</mat-icon>
         </div>
         <div *ngIf="searchPanelOpen && searchQuery.trim().length >= 2" class="search-suggestions surface-panel">
@@ -35,7 +35,7 @@
                 正在查找资源…
             </div>
             <div *ngIf="!searching && searchSuggestions.length === 0" class="search-suggestion-empty">
-                没有匹配资源，按 Enter 查看完整搜索结果
+                {{ suggestionsFailed ? '快速匹配暂时不可用' : '没有匹配资源' }}，按 Enter 查看完整搜索结果
             </div>
             <div class="search-suggestion-categories">
                 <span>常用范围</span>
