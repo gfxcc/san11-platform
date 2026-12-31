@@ -58,7 +58,17 @@ export class SidebarComponent implements OnInit {
     const userId = loadUser().userId;
   }
 
+  liveVersion = '';
+
   ngOnInit(): void {
+    if (location.origin === 'https://san11pk.org') {
+      fetch('/version.json', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+        .then(response => response.json())
+        .then(info => {
+          if (/^[a-f0-9]{40}$/.test(info.sha)) this.liveVersion = info.sha.slice(0, 8);
+        })
+        .catch(() => {}); // Version details are optional during a rollout.
+    }
     this.syncSelectionFromUrl();
     this.subscribeToGlobalMessages();
 

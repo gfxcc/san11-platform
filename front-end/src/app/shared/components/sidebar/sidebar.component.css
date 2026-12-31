@@ -246,3 +246,19 @@ footer>a:hover {
         padding-top: 24px;
     }
 }
+
+.release-link {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 8px;
+    color: var(--text-muted);
+    font-size: var(--type-caption);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+}
+.release-link code { margin-left: auto; }
+.release-link mat-icon { width: 18px; height: 18px; font-size: 18px; }
+.release-link:is(:hover,:focus-visible) { color: var(--primary-strong); background: var(--primary-soft); }
