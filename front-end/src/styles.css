@@ -1,7 +1,14 @@
+@import 'material-icons/iconfont/filled.css';
+@import '@fontsource/roboto/300.css';
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+@import '@fontsource/lato/400.css';
+@import '@fontsource/lato/400-italic.css';
+@import '@fontsource/lato/700.css';
+@import '@fontsource/lato/700-italic.css';
 @import 'ckeditor5/ckeditor5.css';
 @import './styles/layout.css';
 @import './styles/dialog.css';
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @media print {
 	body {

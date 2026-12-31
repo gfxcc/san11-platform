@@ -1,15 +1,23 @@
 # Overlay used only by the app release helper. Each slot has its own network.
 # Caddy and PostgreSQL stay in the original Compose project.
+# Never add a second default route to the running ingress, DB or legacy Envoy.
+# Only the API and worker need outbound access to cloud services.
+networks:
+  default:
+    internal: true
+  egress: {}
+
 services:
   back-end:
+    networks: [default, egress]
     depends_on: !reset {}
-    volumes: !override
+    volumes:
       - ./back-end/src:/app:ro
       - ./back-end/utils:/utils:ro
       - ${CREDENTIALS_DIR:?}:/credentials:ro
   envoy:
     ports: !reset []
-    volumes: !override
+    volumes:
       - ./back-end/envoy:/etc/envoy:ro
       - ${CREDENTIALS_DIR:?}:/credentials:ro
   gateway:
@@ -20,8 +28,9 @@ services:
     environment:
       TRAFFIC_DB: /var/lib/san11-traffic/views.db
   auto-approval:
+    networks: [default, egress]
     depends_on: !reset {}
-    volumes: !override
+    volumes:
       - ./back-end/src:/app:ro
       - ./back-end/utils:/utils:ro
       - ${CREDENTIALS_DIR:?}:/credentials:ro

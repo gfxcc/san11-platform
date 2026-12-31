@@ -3,9 +3,15 @@
 The existing Compose project owns the public Caddy container, its certificate
 volume, the direct Envoy listener and the database. Keep these containers and
 the Git checkout together. Run the workflow from a clean main checkout with
-Python 3.8+, flock, curl, Git, Docker Engine and CLI 28+ (network
-`--gw-priority`) and Docker Compose 2.24.4+ (YAML overrides). Allow capacity
+Python 3.8+, flock, curl, Git, Docker Engine with internal bridge networks
+and Docker Compose 2.24.4+ (YAML overrides). Allow capacity
 for two application versions during a backend switch.
+
+Visit https://san11pk.org/version to check the active commit and deployment
+run. A release remains in verification until public checks and confirmation
+succeed. A rollback restores the old version record along with its routes.
+Run `GITHUB_SHA=<full-commit> python3 scripts/check_live.py --confirmed`
+to compare the expected SHA and homepage digest against the live site.
 
 ## Normal operation
 
@@ -18,7 +24,9 @@ for two application versions during a backend switch.
 3. For API changes the VM starts the other Compose project from a source
    snapshot under `.git/releases/`. Both versions use the existing database.
    The candidate gateway must reach its backend before Caddy accepts traffic.
-   The original Docker network keeps priority over the private slot networks.
+   Only internal bridge networks can be attached to Caddy, PostgreSQL and
+   the legacy Envoy. Their original default routes stay in place. The API and
+   worker also join an outbound network per slot for cloud services.
 4. Caddy gracefully reloads the routing file. The VM checks the homepage
    digest, REST health and a gRPC-Web ListTags call through local HTTPS.
    Only one approval worker runs at a time. A failed VM check restores the

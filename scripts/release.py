@@ -97,17 +97,33 @@ def detach(slot):
     shutil.rmtree(root)
 
 
+def connect_internal(network, container, *options):
+    # A second Internet gateway can remap published ports. Only attach live
+    # containers to a private network that cannot supply a default route.
+    details = json.loads(output('docker', 'network', 'inspect', network))[0]
+    require(details['Internal'] and details['Driver'] == 'bridge',
+            'Refusing to attach a live service to a routable release network')
+    if container not in (details['Containers'] or {}):
+        run('docker', 'network', 'connect', *options, network, container)
+
+
 def prepare_api(sha, slot):
     detach(slot)
     snapshot(sha, STATE / slot, 'compose.yaml', 'compose.prod.yaml',
              'compose.release.yaml', 'back-end')
     app = api_compose(slot)
+    # Check actual merged settings before starting a second stack. Older
+    # Compose versions can silently ignore a reset or retain host ports.
+    run('docker', 'compose', 'version')
+    services = json.loads(output(*app, 'config', '--format', 'json'))['services']
+    for name in API + [WORKER]:
+        spec = services[name]
+        require(not spec.get('ports') and not spec.get('depends_on'),
+                f'Unsafe standby configuration for {name}')
     run(*app, 'build', 'back-end', 'gateway', WORKER)
     run(*app, 'create', '--no-build', *API, WORKER)
     network = f'{PROJECT}-{slot}_default'
-    # A new default gateway can remap published ports. Leave the original
-    # network in charge of ingress, even if the new network sorts first.
-    run('docker', 'network', 'connect', '--gw-priority', '-1', '--alias', 'db', network, DB)
+    connect_internal(network, DB, '--alias', 'db')
     run(*app, 'start', *API)
     gateway = service(app, 'gateway')
 
@@ -118,7 +134,7 @@ def prepare_api(sha, slot):
         probe_tags(['docker', 'exec', '-i', gateway, 'curl'], 'http://envoy:8091')
 
     retry(health, 30)
-    run('docker', 'network', 'connect', '--gw-priority', '-1', network, EDGE)
+    connect_internal(network, EDGE)
     return app
 
 
@@ -267,8 +283,6 @@ def deploy(sha):
     old_app = app = api_compose(api)
     new_api = api
     if update_api:
-        require('--gw-priority' in output('docker', 'network', 'connect', '--help'),
-                'This Docker CLI lacks --gw-priority. The existing release is unchanged.')
         new_api = other(api)
         if api == 'legacy':
             # Pin original upstream names before attaching a second Compose DNS zone.
@@ -332,8 +346,7 @@ def finish(sha, success):
             # the active backend once the retiring network is disconnected.
             direct = service(BASE, 'envoy')
             target = f"{PROJECT}-{backup['new_api']}_default"
-            if direct not in json.loads(output('docker', 'network', 'inspect', target))[0]['Containers']:
-                run('docker', 'network', 'connect', '--gw-priority', '-1', target, direct)
+            connect_internal(target, direct)
             if backup['old_api'] == 'legacy':
                 run(*BASE, 'stop', '-t', str(STOP_SECONDS), 'gateway', 'back-end')
                 run(*BASE, 'rm', '-f', 'gateway', 'back-end', WORKER)

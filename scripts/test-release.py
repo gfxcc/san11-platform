@@ -158,9 +158,23 @@ def monitor():
         stop.wait(0.15)
 
 
+def default_routes(container):
+    lines = output('docker', 'exec', container, 'cat', '/proc/net/route').splitlines()[1:]
+    return [line.split()[2] for line in lines if line.split()[1] == '00000000']
+
+
 def exercise():
     deploy.retry(lambda: check('one', 'initial'))
     original = deploy.service(BASE, 'back-end')
+    stable = [deploy.EDGE, deploy.DB, deploy.service(BASE, 'envoy')]
+    routes = {cid: default_routes(cid) for cid in stable}
+    assert all(routes.values())
+    try:
+        deploy.connect_internal(NAME + '_default', deploy.EDGE)
+    except ValueError as error:
+        assert 'routable' in str(error)
+    else:
+        raise AssertionError('A routable network was accepted')
     # The fixture uses random loopback ports and the disposable local CA.
     real_run = deploy.run
     def local_port(*args, **kwargs):
@@ -206,7 +220,13 @@ def exercise():
     check_version(fourth)
     check('four', 'last')
     assert not (deploy.STATE / 'blue').exists()
-    assert deploy.service(deploy.api_compose('green'), 'auto-approval')
+    app = deploy.api_compose('green')
+    assert all(default_routes(cid) == routes[cid] for cid in stable)
+    for name in ('back-end', 'auto-approval'):
+        cid = deploy.service(app, name)
+        assert default_routes(cid), 'Missing egress for ' + name
+        run('docker', 'exec', cid, 'ping', '-c', '1', '-W', '3', 'db')
+    assert not default_routes(deploy.service(app, 'gateway'))
     deploy.deploy(metadata)
     deploy.finish(metadata, True)
     check_version(metadata)
