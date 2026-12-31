@@ -3,7 +3,7 @@ import { AngularMaterialModule } from 'src/app/angular-material.module';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, NgForm, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { Observable, Subscription, finalize, from, switchMap } from 'rxjs';
+import { Observable, Subscription, finalize, from, switchMap, throwIfEmpty, timeout } from 'rxjs';
 import { ProgressService } from 'src/app/progress.service';
 import { EditorService } from 'src/app/service/editor.service';
 import { isValidUrl } from 'src/app/utils/url_util';
@@ -80,6 +80,8 @@ export class CreateNewVersionComponent implements OnInit, OnDestroy {
   autoCreateChecked = false;
   useAwsS3 = true;
   formSubmitted = false;
+  publishing = false;
+  publishError = '';
 
   @HostListener('window:keyup.esc') onKeyUp() {
     this.requestCancel();
@@ -145,6 +147,8 @@ export class CreateNewVersionComponent implements OnInit, OnDestroy {
   }
 
   get publishStatusText(): string {
+    if (this.publishing) return '正在发布…';
+    if (this.publishError) return this.publishError;
     const missing = this.missingPublishRequirements;
     if (missing.length === 0) {
       return '已准备好发布';
@@ -271,8 +275,7 @@ export class CreateNewVersionComponent implements OnInit, OnDestroy {
   @ViewChild('fileInput') fileInputElement: ElementRef
   selectFile(files: FileList | null): void {
     this.uploadSub?.unsubscribe();
-    this.newBinaryForm.get('fileUploaded').setValue(false);
-    this.upload = undefined;
+    this.invalidateUpload();
     this.file = undefined;
     const file = files?.[0];
 
@@ -298,6 +301,13 @@ export class CreateNewVersionComponent implements OnInit, OnDestroy {
       }
     }
     this.uploadTmpFile();
+  }
+
+  private invalidateUpload(): void {
+    // CreateBinary can move or delete the temporary object before returning an error.
+    this.tmpUrl = undefined;
+    this.upload = undefined;
+    this.newBinaryForm.get('fileUploaded').setValue(false);
   }
 
   uploadTmpFile(): void {
@@ -327,9 +337,9 @@ export class CreateNewVersionComponent implements OnInit, OnDestroy {
         }
       },
       error: () => {
-        this.upload = undefined;
+        this.invalidateUpload();
         this.fileInputElement.nativeElement.value = '';
-        this.notificationService.warn('上传失败，请重新选择文件或刷新页面后重试。');
+        this.notificationService.warn('上传失败，请重新上传或选择其他文件。');
       },
     });
   }
@@ -422,6 +432,7 @@ export class CreateNewVersionComponent implements OnInit, OnDestroy {
 
 
   onNewBinaryFormSubmit() {
+    if (this.publishing) return;
     this.formSubmitted = true;
     this.newBinaryForm.markAllAsTouched();
     this.newBinaryForm.updateValueAndValidity();
@@ -456,17 +467,30 @@ export class CreateNewVersionComponent implements OnInit, OnDestroy {
       binary: binary,
     });
 
+    this.publishError = '';
+    this.publishing = true;
     this.progressService.loading();
     this.san11PkService.createBinary(request)
-      .pipe(finalize(() => this.progressService.complete()))
+      .pipe(
+        timeout({ first: 60000 }),
+        throwIfEmpty(),
+        finalize(() => this.progressService.complete()),
+      )
       .subscribe({
         next: (resp: Binary) => {
           this.notificationService.success('创建成功');
           this.onClose();
         },
         error: (err) => {
-          this.notificationService.warn('创建失败:' + err.statusMessage);
-          this.onClose();
+          this.publishing = false;
+          if (binary.file) this.invalidateUpload();
+
+          // Only show a definitive rejection for explicit gRPC client errors.
+          // A lost response can mean the version already exists. Never retry automatically.
+          const rejected = [3, 5, 6, 7, 8, 9, 11, 16].includes(err?.statusCode);
+          this.publishError = rejected
+            ? `发布失败，${err.statusMessage || '请检查版本信息后重试'}`
+            : '未能确认发布结果，请先在新标签页核对版本，避免重复发布。';
         }
       });
   }
@@ -506,6 +530,7 @@ export class CreateNewVersionComponent implements OnInit, OnDestroy {
   }
 
   private requestCancel(): void {
+    if (this.publishing) return;
     this.interactionService.confirm({
       title: this.upload && this.upload.state !== 'DONE' ? '取消上传并退出？' : '放弃本次发布？',
       message: '尚未发布的版本信息和上传进度将不会保留。',
