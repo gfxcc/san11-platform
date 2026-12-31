@@ -5,7 +5,10 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"google.golang.org/grpc/metadata"
+	"main/traffic"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
@@ -37,6 +40,19 @@ func run() error {
 		return err
 	}
 	mux.HandlePath("GET", "/v1/healthz", healthzHandler(opts))
+
+	if file := os.Getenv("TRAFFIC_DB"); file != "" {
+		traffic.Register(mux, file, func(ctx context.Context, sid string) bool {
+			conn, err := grpc.DialContext(ctx, *grpcServerEndpoint, opts...)
+			if err != nil {
+				return false
+			}
+			defer conn.Close()
+			ctx = metadata.NewOutgoingContext(ctx, metadata.Pairs("sid", sid, "client", "web"))
+			_, err = gw.NewSan11PlatformClient(conn).GetSiteSettings(ctx, &gw.GetSiteSettingsRequest{})
+			return err == nil
+		})
+	}
 
 	// Start HTTP server (and proxy calls to gRPC server endpoint)
 	fmt.Println("Starting HTTP server on port 8081")

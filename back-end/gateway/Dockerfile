@@ -7,5 +7,6 @@ RUN go mod download
 
 COPY ./main.go /app/main.go
 COPY ./gen /app/gen
+COPY ./traffic /app/traffic
 
 RUN go build -mod=readonly -o /usr/local/bin/san11-gateway main.go

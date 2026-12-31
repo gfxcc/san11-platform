@@ -5,6 +5,13 @@
 
 {$DOMAIN} {
     root * /srv
+    handle /_traffic/* {
+        reverse_proxy gateway:8081 {
+            header_up X-Traffic-Address {remote_host}
+            header_up -Referer
+            header_up -Cookie
+        }
+    }
     handle {
         try_files {path} /index.html
         file_server
@@ -30,6 +37,7 @@ api.{$DOMAIN}:8090 {
 
 # API backend for HTTP, HTTPS
 api.{$DOMAIN} {
+    respond /_traffic/* 404
     reverse_proxy gateway:8081
 }
 
@@ -40,5 +48,6 @@ api.{$DOMAIN} {
 # DEPRECATED: Gateway for http traffic
 # Traffic is served directly instead of being redirected to ensure compatibility with clients that cannot handle redirection.
 http://{$DOMAIN}:8081 {
+    respond /_traffic/* 404
     reverse_proxy gateway:8081
 }

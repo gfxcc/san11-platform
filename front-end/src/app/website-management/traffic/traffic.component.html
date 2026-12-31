@@ -1,0 +1,58 @@
+<section aria-labelledby="traffic-title">
+  <header>
+    <div>
+      <h2 id="traffic-title">访问统计</h2>
+      <p>近 30 天，含今天 · 北京时间</p>
+    </div>
+    <button type="button" (click)="load()" [disabled]="loading">{{ loading ? '读取中…' : '刷新' }}</button>
+  </header>
+  <p *ngIf="error" role="alert">{{error}}</p>
+  <ng-container *ngIf="report as r">
+    <p class="empty" *ngIf="!r.days.length">尚未收到浏览数据。开始采集后，这里会显示每日访问趋势。</p>
+    <ng-container *ngIf="r.days.length">
+      <div class="metrics">
+        <article><span>今日访客 · DAU</span><strong>{{today?.visitors || 0 | number}}</strong></article>
+        <article><span>去重访客 · MAU</span><strong>{{r.visitors | number}}</strong></article>
+        <article><span>浏览量 · PV</span><strong>{{r.views | number}}</strong></article>
+        <article><span>人均浏览页数</span><strong>{{r.visitors ? (r.views / r.visitors | number:'1.1-1') : '—'}}</strong></article>
+      </div>
+      <article class="trend">
+        <div class="line"><h3>每日浏览量</h3><span>有记录 {{r.days.length}} 天</span></div>
+        <div class="columns" aria-hidden="true">
+          <div *ngFor="let d of r.days" [title]="d.day + ' · ' + d.views + ' 次浏览 · ' + d.visitors + ' 位访客'">
+            <i [style.height.%]="d.views * 100 / peak"></i>
+          </div>
+        </div>
+        <div class="line"><span>{{r.days[0].day}}</span><span *ngIf="r.days.length > 1">{{r.days[r.days.length-1].day}}</span></div>
+        <details>
+          <summary>每日明细</summary>
+          <table><thead><tr><th>日期</th><th>访客估算</th><th>浏览量</th></tr></thead>
+            <tbody><tr *ngFor="let d of r.days"><td>{{d.day}}</td><td>{{d.visitors | number}}</td><td>{{d.views | number}}</td></tr></tbody>
+          </table>
+        </details>
+      </article>
+      <article class="cost">
+        <h3>每月 50 美元的收支平衡点</h3>
+        <p *ngIf="!r.completeViews">采集满 30 个完整自然日后，自动计算每千次浏览需要的广告净收入。首日和今天不计入。</p>
+        <p *ngIf="r.completeViews">过去 30 个完整自然日共 {{r.completeViews | number}} 次浏览。每千次浏览净收入需达到
+          <b>{{50000 / r.completeViews | number:'1.2-2'}} 美元</b>。仅部分页面展示广告时，所需单价更高。</p>
+      </article>
+      <div class="groups">
+        <article *ngFor="let group of groups">
+          <h3>{{group.title}}</h3>
+          <p>按浏览量占比 · 最多 10 项</p>
+          <div class="row" *ngFor="let item of group.rows">
+            <div class="line">
+              <a *ngIf="item.link" [href]="item.link" target="_blank" rel="noopener">{{item.name}}</a>
+              <span *ngIf="!item.link">{{item.name}}</span>
+              <span>{{item.count | number}} · {{item.percent | number:'1.0-1'}}%</span>
+            </div>
+            <div class="track"><i [style.width.%]="item.percent"></i></div>
+          </div>
+        </article>
+      </div>
+      <p class="note">仅汇总有记录的日期。访客数按网络与浏览器特征估算，跨设备、共享网络和隐私设置都会影响准确度。地区来自 IP2Location LITE。
+        <a href="/assets/traffic.html" target="_blank" rel="noopener">统计说明</a></p>
+    </ng-container>
+  </ng-container>
+</section>

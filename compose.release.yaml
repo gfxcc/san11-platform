@@ -14,6 +14,11 @@ services:
       - ${CREDENTIALS_DIR:?}:/credentials:ro
   gateway:
     depends_on: !reset {}
+    # Both release slots resolve this to the same directory, outside blue/green.
+    volumes:
+      - ../traffic:/var/lib/san11-traffic
+    environment:
+      TRAFFIC_DB: /var/lib/san11-traffic/views.db
   auto-approval:
     depends_on: !reset {}
     volumes: !override

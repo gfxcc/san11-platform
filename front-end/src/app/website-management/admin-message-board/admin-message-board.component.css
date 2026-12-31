@@ -1135,3 +1135,8 @@
 .feature-settings [role="alert"] { color: #b91c1c; }
 .admin-navigation button:focus-visible, .feature-settings button:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
 @media (max-width: 600px) { .feature-settings { padding: 16px; } .setting-header { align-items: flex-start; } .setting-header button { flex-shrink: 0; } }
+
+@media (max-width: 600px) {
+    .admin-navigation { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .admin-navigation button { padding: 10px 2px; font-size: 13px; }
+}
