@@ -59,6 +59,13 @@
         <span>{{devEnvironmentLabel}}</span>
     </div>
 
+    <a class="release-link" *ngIf="!showDevEnvironmentBadge" href="/version" target="_blank" rel="noopener">
+        <mat-icon>layers</mat-icon>
+        <span>线上版本</span>
+        <code>{{liveVersion}}</code>
+        <mat-icon>chevron_right</mat-icon>
+    </a>
+
     <footer class="footer-section">
         <a href="https://github.com/gfxcc/san11-platform" target="_blink">Github</a>
         <span>•</span>

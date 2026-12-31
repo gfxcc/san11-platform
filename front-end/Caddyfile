@@ -5,10 +5,10 @@
 
 {$DOMAIN} {
     root * /srv
-    file_server
-
-    # Angular routing fallback
-    try_files {path} /index.html
+    handle {
+        try_files {path} /index.html
+        file_server
+    }
 }
 
 # API backend for GRPC traffic

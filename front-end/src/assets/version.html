@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线上版本 · San11 分享平台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#182642;background:linear-gradient(150deg,#e8efff,#f6f8fc 48%) fixed;font:15px/1.6 system-ui,sans-serif}
+main{width:min(100% - 32px,610px);margin:clamp(28px,9vh,100px) auto}
+a{color:#254fc5;text-decoration:none}
+a:hover{text-decoration:underline}
+nav,.row,.brand,.tags{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}
+.brand{font-weight:700;color:#233456}
+.logo{display:grid;place-items:center;border-radius:11px;background:#2854d8;color:white;width:35px;height:35px;font-size:19px}
+button{font:inherit;font-size:14px;color:#244cbb;padding:8px 15px;border:1px solid #cad7f3;background:white;border-radius:12px;cursor:pointer}
+article{background:white;border-radius:22px;border:1px solid #dce3ef;box-shadow:0 14px 48px #2745770d;margin:20px 0;padding:clamp(18px,5vw,34px)}
+h1{font-size:19px;margin:0}h2,dt,p{font-size:14px;color:#556681;font-weight:400}
+#status{font-size:13px;font-weight:650;padding:5px 12px;border-radius:20px;background:#fff3d5;color:#895300}
+#status.ok{background:#def7ee;color:#106749}
+#status.ok:before{content:'✓ ';font-weight:700}
+#sha{display:block;font:bold clamp(32px,9vw,48px)/1.2 ui-monospace,monospace;letter-spacing:-1px;margin:22px 0 7px}
+p{margin:0}dl{margin:22px 0 16px;border-block:1px solid #e5eaf3;padding:12px 0}
+dl div{padding:6px 0}dd{margin:0;font-weight:550;font-size:14px}
+h2{margin:0 0 10px}
+.tags a{font-weight:600;font-size:14px;background:#eef3ff;padding:6px 12px;border-radius:10px}
+footer{color:#586982;font-size:13px;padding:0 5px}
+footer a{display:inline-block;padding:7px 0}
+</style>
+</head>
+<body>
+<main>
+<nav><a class="brand" href="/"><span class="logo">11</span>San11 分享平台</a><button id="refresh" type="button">重新检查</button></nav>
+<article aria-live="polite">
+<div class="row"><h1>当前线上版本</h1><span id="status">正在读取</span></div>
+<a id="sha" aria-label="查看当前提交"></a>
+<p id="message">正在核对生产服务器返回的版本…</p>
+<section id="detail" hidden>
+<dl>
+<div class="row"><dt>切换时间</dt><dd id="time"></dd></div>
+<div class="row"><dt>部署记录</dt><dd><a id="run">查看 GitHub Actions ↗</a></dd></div>
+</dl>
+<div id="history"><h2>此版本已包含的近期 PR</h2><div class="tags" id="prs"></div></div>
+</section>
+</article>
+<footer>这里显示网站正在提供的版本。新部署失败后，网站可能仍在使用上一版。<br>
+<a href="https://github.com/gfxcc/san11-platform/actions/workflows/main.yml?query=branch%3Amain+event%3Apush">查看 main 最新部署进度 ↗</a></footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const repo = 'https://github.com/gfxcc/san11-platform/';
+const date = new Intl.DateTimeFormat('zh-CN', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit',
+  day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+let poll;
+async function check() {
+  if (el('refresh').disabled) return;
+  clearTimeout(poll);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  el('refresh').disabled = true;
+  el('refresh').textContent = '检查中…';
+  try {
+    const res = await fetch('/version.json', {cache:'no-store',credentials:'omit',signal:controller.signal});
+    if (!res.ok) throw Error();
+    const data = await res.json();
+    if (!/^[a-f0-9]{40}$/.test(data.sha) || !['verifying','verified'].includes(data.status)) throw Error();
+    const ok = data.status === 'verified';
+    el('time').textContent = date.format(new Date(data.switchedAt)) + ' 北京时间';
+    el('sha').textContent = data.sha.slice(0,8);
+    el('sha').href = repo + 'commit/' + data.sha;
+    el('sha').title = data.sha;
+    el('status').textContent = ok ? '部署验证通过' : '正在验证';
+    el('status').classList.toggle('ok',ok);
+    el('message').textContent = ok ? '部署时已核对线上提交、首页内容和 API 健康状态。' : '流量已切换，正在完成检查。如有异常会尝试回滚。';
+    el('run').href = repo + 'actions' + (/^\d+$/.test(data.runId) ? '/runs/'+data.runId : '');
+    el('prs').replaceChildren();
+    for (const n of data.recentPRs || []) {
+      if (!Number.isSafeInteger(n)) continue;
+      const link = document.createElement('a');
+      link.href = repo+'pull/'+n;
+      link.textContent = '#'+n;
+      el('prs').append(link);
+    }
+    el('history').hidden = !el('prs').childElementCount;
+    el('detail').hidden = false;
+    if (!ok) poll = setTimeout(check, 8000);
+  } catch {
+    el('status').className = '';
+    el('status').textContent = '暂时无法核实';
+    el('sha').textContent = '';
+    el('sha').removeAttribute('href');
+    el('message').textContent = '未能取得有效的生产版本，请重试或查看部署记录。';
+    el('detail').hidden = true;
+  } finally {
+    clearTimeout(timeout);
+    el('refresh').disabled = false;
+    el('refresh').textContent = '重新检查';
+  }
+}
+el('refresh').onclick = check;
+window.addEventListener('pageshow', check);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+</script>
+</body>
+</html>

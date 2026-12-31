@@ -176,12 +176,14 @@ def prepare_web(sha, root, previous):
         return hashlib.sha256(index).hexdigest()
 
 
-def verify(digest):
+def verify(digest, sha):
     def get(host, path):
         return run('curl', '-fsS', '--max-time', '8', '--noproxy', '*',
                    '--resolve', host + ':443:127.0.0.1', 'https://' + host + path,
                    capture=True)
     require(hashlib.sha256(get(DOMAIN, '/')).hexdigest() == digest, 'Wrong homepage')
+    info = json.loads(get(DOMAIN, '/version.json'))
+    require(info['sha'] == sha and info['indexSha256'] == digest, 'Wrong live version')
     require(json.loads(get('api.' + DOMAIN, '/v1/healthz')).get('status') == 'ok',
             'API is unhealthy')
     host = 'api.' + DOMAIN
@@ -211,6 +213,34 @@ def active_config():
     return edge('cat', CONFIG, capture=True).decode()
 
 
+def versioned(config, sha, digest):
+    # Bind this manifest to the actual routes. Reloading the old Caddy config
+    # on a failed verification also restores the old manifest atomically.
+    run_id = os.getenv('GITHUB_RUN_ID', '')
+    require(not run_id or run_id.isdigit(), 'Invalid run ID')
+    subjects = output('git', 'log', '--first-parent', '-25', '--format=%s', sha).splitlines()
+    prs = []
+    for title in subjects:
+        match = re.search(r'(?:^Merge pull request #([0-9]+) |\(#([0-9]+)\)$)', title)
+        if match:
+            prs.append(int(match[1] or match[2]))
+    manifest = json.dumps({
+        'sha': sha, 'runId': run_id, 'indexSha256': digest,
+        'switchedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+        'status': 'verifying', 'recentPRs': prs[:8],
+    }, separators=(',', ':'))
+    block = """    redir /version /assets/version.html 302
+    handle /version.json {
+        header Content-Type application/json
+        header Cache-Control "no-store"
+        respond `%s`
+    }
+""" % manifest
+    marker = '{$DOMAIN} {\n'
+    require(marker in config, 'Missing production site block')
+    return config.replace(marker, marker + block, 1)
+
+
 def deploy(sha):
     # Compare against what Caddy actually serves, including after a rollback.
     old = active_config()
@@ -224,13 +254,6 @@ def deploy(sha):
     update_web = any(p.startswith('front-end/') for p in changes)
     if previous == sha:
         print('Already serving this revision')
-        return
-    if not update_api and not update_web:
-        # Workflow/documentation-only changes need no service mutations.
-        retry(lambda: verify(edge('sha256sum', root + '/index.html',
-                                  capture=True).decode().split()[0]), 3)
-        run('git', 'merge', '--ff-only', sha)
-        print('No application changes')
         return
     template = output('git', 'show', sha + ':front-end/Caddyfile') + '\n'
     require('root * /srv' in template and 'reverse_proxy gateway:' in template and
@@ -257,6 +280,7 @@ def deploy(sha):
             detach(new_api)
             raise
     new = f'# release {sha} {new_api} {new_root}\n' + route(template, new_root, app)
+    new = versioned(new, sha, digest)
     backup = {'sha': sha, 'config': old, 'old_api': api, 'new_api': new_api}
     pending = STATE / 'pending.json'
     staged = pending.with_suffix('.tmp')
@@ -264,7 +288,7 @@ def deploy(sha):
     staged.replace(pending)
     try:
         reload_edge(new)
-        retry(lambda: verify(digest), 5)
+        retry(lambda: verify(digest, sha), 5)
         if update_api:
             run(*old_app, 'stop', WORKER)
             run(*app, 'start', WORKER)
@@ -316,6 +340,9 @@ def finish(sha, success):
             else:
                 detach(backup['old_api'])
         run('git', 'merge', '--ff-only', sha)
+        config = active_config()
+        if '"status":"verifying"' in config:
+            reload_edge(config.replace('"status":"verifying"', '"status":"verified"', 1))
     pending.unlink()
 
 
