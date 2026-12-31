@@ -75,9 +75,37 @@ def api_compose(slot):
     if slot == 'legacy':
         return BASE
     root = STATE / slot
-    return ['docker', 'compose', '-p', f'{PROJECT}-{slot}',
-            '-f', root / 'compose.yaml', '-f', root / 'compose.prod.yaml',
+    prefix = ['docker', 'compose', '-p', f'{PROJECT}-{slot}']
+    model = root / 'application.json'
+    if model.exists():
+        return [*prefix, '-f', model]
+    # Existing slots created with the older three-file deployment still
+    # need their original Compose project for rollback and cleanup.
+    return [*prefix, '-f', root / 'compose.yaml', '-f', root / 'compose.prod.yaml',
             '-f', root / 'compose.release.yaml']
+
+
+def render_application(slot):
+    # Compose 2.18 can silently retain ports and dependencies with !reset.
+    # Resolve production paths/env once, then use a closed set of services.
+    config = json.loads(output(*api_compose(slot), 'config', '--format', 'json'))
+    services = {name: config['services'][name] for name in API + [WORKER]}
+    for service_config in services.values():
+        service_config.pop('depends_on', None)
+        service_config.pop('ports', None)
+    model = {'services': services, 'networks': config['networks']}
+    path = STATE / slot / 'application.json'
+    # The second Compose parse must not expand already-resolved dollar signs.
+    with path.open('x') as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        stream.write(json.dumps(model).replace('$', '$$'))
+    app = api_compose(slot)
+    effective = json.loads(output(*app, 'config', '--format', 'json'))['services']
+    require(set(effective) == set(services), 'Unexpected standby service')
+    for name, spec in effective.items():
+        require(not spec.get('ports') and not spec.get('depends_on'),
+                f'Unsafe standby configuration for {name}')
+    return app
 
 
 def detach(slot):
@@ -111,15 +139,8 @@ def prepare_api(sha, slot):
     detach(slot)
     snapshot(sha, STATE / slot, 'compose.yaml', 'compose.prod.yaml',
              'compose.release.yaml', 'back-end')
-    app = api_compose(slot)
-    # Check actual merged settings before starting a second stack. Older
-    # Compose versions can silently ignore a reset or retain host ports.
     run('docker', 'compose', 'version')
-    services = json.loads(output(*app, 'config', '--format', 'json'))['services']
-    for name in API + [WORKER]:
-        spec = services[name]
-        require(not spec.get('ports') and not spec.get('depends_on'),
-                f'Unsafe standby configuration for {name}')
+    app = render_application(slot)
     run(*app, 'build', 'back-end', 'gateway', WORKER)
     run(*app, 'create', '--no-build', *API, WORKER)
     network = f'{PROJECT}-{slot}_default'

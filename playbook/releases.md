@@ -4,7 +4,7 @@ The existing Compose project owns the public Caddy container, its certificate
 volume, the direct Envoy listener and the database. Keep these containers and
 the Git checkout together. Run the workflow from a clean main checkout with
 Python 3.8+, flock, curl, Git, Docker Engine with internal bridge networks
-and Docker Compose 2.24.4+ (YAML overrides). Allow capacity
+and Docker Compose 2.18.1+. Allow capacity
 for two application versions during a backend switch.
 
 Visit https://san11pk.org/version to check the active commit and deployment
@@ -24,6 +24,10 @@ to compare the expected SHA and homepage digest against the live site.
 3. For API changes the VM starts the other Compose project from a source
    snapshot under `.git/releases/`. Both versions use the existing database.
    The candidate gateway must reach its backend before Caddy accepts traffic.
+   The helper renders a private application.json per slot from the resolved
+   Compose model. Only back-end, gateway, envoy and auto-approval are included.
+   Never run the raw release overlays directly. The rendered model removes
+   inherited dependencies and published ports before any container is created.
    Only internal bridge networks can be attached to Caddy, PostgreSQL and
    the legacy Envoy. Their original default routes stay in place. The API and
    worker also join an outbound network per slot for cloud services.

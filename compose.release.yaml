@@ -7,21 +7,20 @@ networks:
     internal: true
   egress: {}
 
+# The release helper renders only the four application services and strips
+# inherited depends_on and ports before passing the model to create/start.
 services:
   back-end:
     networks: [default, egress]
-    depends_on: !reset {}
     volumes:
       - ./back-end/src:/app:ro
       - ./back-end/utils:/utils:ro
       - ${CREDENTIALS_DIR:?}:/credentials:ro
   envoy:
-    ports: !reset []
     volumes:
       - ./back-end/envoy:/etc/envoy:ro
       - ${CREDENTIALS_DIR:?}:/credentials:ro
   gateway:
-    depends_on: !reset {}
     # Both release slots resolve this to the same directory, outside blue/green.
     volumes:
       - ../traffic:/var/lib/san11-traffic
@@ -29,7 +28,6 @@ services:
       TRAFFIC_DB: /var/lib/san11-traffic/views.db
   auto-approval:
     networks: [default, egress]
-    depends_on: !reset {}
     volumes:
       - ./back-end/src:/app:ro
       - ./back-end/utils:/utils:ro

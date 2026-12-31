@@ -206,6 +206,13 @@ def exercise():
     check_version(web)
     deploy.deploy(new)
     check('three', 'next')
+    model = deploy.STATE / 'blue' / 'application.json'
+    assert model.stat().st_mode & 0o777 == 0o600
+    standby = json.loads(output(*deploy.api_compose('blue'), 'config', '--format', 'json'))
+    assert set(standby['services']) == {'back-end', 'gateway', 'envoy', 'auto-approval'}
+    for spec in standby['services'].values():
+        assert not spec.get('ports') and not spec.get('depends_on')
+    assert standby['networks']['default']['internal']
     check_version(new, 'verifying')
     deploy.finish(new, False)
     check_version(web)
