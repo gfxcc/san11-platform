@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>访问统计说明 · San11 分享平台</title>
+<style>
+body{font:16px/1.8 system-ui,sans-serif;color:#202f49;max-width:38rem;margin:5vh auto;padding:0 22px}h1{font-size:26px}button{font:inherit;color:white;background:#284dc2;border:none;border-radius:10px;padding:9px 18px;cursor:pointer}a{color:#284dc2}small{color:#516684}button:disabled{background:#53647a}
+</style>
+<a href="/">San11 分享平台</a>
+<h1>访问统计说明</h1>
+<p>为了了解网站使用情况和估算运营成本，本站按天统计页面浏览次数、设备类型和大致国家或地区。搜索词、账号、完整网址和下载文件名不会随统计请求发送。</p>
+<p>服务器使用 IP 地址在本地判断大致地区，并结合浏览器类型估算不同访客数量。统计库仅保存汇总计数和去重位图，不保存原始 IP、浏览器标识或个人浏览记录。统计按北京时间滚动保留今天及此前 30 天的数据。本站不使用统计 Cookie，也不会将这些数据发送给第三方分析服务。</p>
+<p>你可以在当前浏览器关闭统计。本站也尊重浏览器的 DNT 和 GPC 信号。手动选择只保存在当前浏览器，清除网站数据会重置此选择。</p>
+<button id="toggle" type="button"></button>
+<p role="status"></p>
+<small>地区数据来自 <a href="https://www.ip2location.com/" rel="noreferrer">IP2Location LITE</a>。</small>
+<script>
+const button = document.getElementById('toggle');
+function update(toggle) {
+  try {
+    const key = 'san11-traffic-off';
+    const forced = navigator.doNotTrack === '1' || navigator.globalPrivacyControl;
+    if (toggle && !forced) {
+      if (localStorage.getItem(key)) localStorage.removeItem(key);
+      else localStorage.setItem(key, '1');
+    }
+    const off = forced || localStorage.getItem(key) === '1';
+    button.disabled = !!forced;
+    button.textContent = forced ? '浏览器已要求停止统计' : off ? '允许访问统计' : '关闭访问统计';
+    document.querySelector('[role=status]').textContent = off ? '本浏览器已关闭统计。' : '本浏览器已允许统计。';
+  } catch { button.disabled = true; button.textContent = '无法读取偏好，已停用统计'; }
+}
+button.onclick = () => update(true);
+update(false);
+</script>
+</html>

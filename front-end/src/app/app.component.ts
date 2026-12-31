@@ -1,3 +1,4 @@
+import { countNavigation } from './service/traffic';
 import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
 import type { MatSidenavContainer } from '@angular/material/sidenav';
 import { MatDialog } from '@angular/material/dialog';
@@ -103,6 +104,7 @@ export class AppComponent implements AfterViewInit {
   }
 
   private watchRouterScroll(): void {
+    let previousPage: string | undefined;
     this.router.events.subscribe(event => {
       // A tab left open through a deployment can reference an old lazy chunk.
       // Never reload automatically: the current page may contain an unsaved draft.
@@ -113,6 +115,12 @@ export class AppComponent implements AfterViewInit {
 
       if (event instanceof NavigationStart) {
         this.resetScrollAfterNavigation = event.navigationTrigger !== 'popstate';
+      }
+
+      if (event instanceof NavigationEnd) {
+        const page = event.urlAfterRedirects.split('#', 1)[0];
+        if (page !== previousPage) countNavigation(page);
+        previousPage = page;
       }
 
       if (event instanceof NavigationEnd && this.resetScrollAfterNavigation && !this.urlHasFragment(event.urlAfterRedirects)) {

@@ -4,6 +4,8 @@ go 1.21.3
 
 require (
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.18.0
+	github.com/mattn/go-sqlite3 v1.14.32
+	github.com/phuslu/iploc v1.0.20261215
 	google.golang.org/genproto/googleapis/api v0.0.0-20231016165738-49dd2c1f3d0b
 	google.golang.org/grpc v1.59.0
 	google.golang.org/protobuf v1.31.0

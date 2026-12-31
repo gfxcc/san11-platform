@@ -9,7 +9,11 @@
             (click)="showPanel('overview')">运营概览</button>
         <button type="button" [disabled]="savingSettings || loadingSettings" [attr.aria-pressed]="activePanel === 'settings'"
             (click)="showPanel('settings')">站点设置</button>
+        <button type="button" [disabled]="savingSettings || loadingSettings" [attr.aria-pressed]="activePanel === 'traffic'"
+            (click)="showPanel('traffic')">访问统计</button>
     </nav>
+
+    <app-traffic *ngIf="activePanel === 'traffic'"></app-traffic>
 
     <div *ngIf="activePanel === 'settings'" class="settings-panel">
         <section class="admin-section">

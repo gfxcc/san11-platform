@@ -1,3 +1,4 @@
+import { TrafficComponent } from '../traffic/traffic.component';
 import { CommonModule } from '@angular/common';
 import { AngularMaterialModule } from 'src/app/angular-material.module';
 import { SharedModule } from 'src/app/shared/shared.module';
@@ -90,7 +91,7 @@ const EMPTY_ADMIN_SUMMARY: AdminOperationsSummary = {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, AngularMaterialModule, SharedModule, TimelineModule],
+  imports: [TrafficComponent, CommonModule, AngularMaterialModule, SharedModule, TimelineModule],
   selector: 'app-admin-message-board',
   templateUrl: './admin-message-board.component.html',
   styleUrls: ['./admin-message-board.component.css']
@@ -106,13 +107,13 @@ export class AdminMessageBoardComponent implements OnInit {
   adminSummary: AdminOperationsSummary = EMPTY_ADMIN_SUMMARY;
   loadingAdminSummary = false;
   uiStyle: UiStyle = 'flat';
-  activePanel: 'overview' | 'settings' = 'overview';
+  activePanel: 'overview' | 'traffic' | 'settings' = 'overview';
   siteSettings: SiteSettings | null = null;
   loadingSettings = false;
   savingSettings = false;
   settingsError = '';
 
-  showPanel(panel: 'overview' | 'settings'): void {
+  showPanel(panel: 'overview' | 'traffic' | 'settings'): void {
     if (this.savingSettings || this.loadingSettings) { return; }
     this.activePanel = panel;
     if (panel === 'settings') {

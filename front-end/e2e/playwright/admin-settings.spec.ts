@@ -88,3 +88,32 @@ test('regular users cannot load or change site settings', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('设置加载失败');
   await expect(page.getByRole('switch', { name: 'Package 自动审核' })).toBeDisabled();
 });
+
+test('traffic report distinguishes a partial sample, a complete period and denied access', async ({ page }) => {
+  await signIn(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  let state = 'partial';
+  await page.route('**/_traffic/report', async route => {
+    if (state === 'denied') return route.fulfill({ status: 403 });
+    return route.fulfill({ json: {
+      days: [{ day: '2026-12-01', views: 100, visitors: 20 }], today: '2026-12-01',
+      visitors: 20, views: 100, completeViews: state === 'partial' ? null : 25000,
+      totals: { devices: { desktop: 80, mobile: 20 }, countries: { CN: 100 }, pages: { '/search': 100 } },
+    } });
+  });
+  await page.goto('/admin-message-board');
+  await page.getByRole('button', { name: '访问统计', exact: true }).click();
+  const panel = page.locator('app-traffic');
+  await expect(panel).toContainText('采集满 30 个完整自然日');
+  await expect(panel).toContainText('80%');
+  await expect(panel).toContainText('5.0');
+  await expect(panel.getByText('搜索', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  state = 'full';
+  await panel.getByRole('button', { name: '刷新' }).click();
+  await expect(panel).toContainText('2.00 美元');
+  state = 'denied';
+  await panel.getByRole('button', { name: '刷新' }).click();
+  await expect(panel.getByRole('alert')).toContainText('管理员');
+  await expect(panel).not.toContainText('人均浏览页数');
+});

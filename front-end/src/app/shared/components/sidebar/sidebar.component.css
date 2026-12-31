@@ -157,6 +157,7 @@
 }
 
 .footer-section {
+    flex-wrap: wrap;
     font-family: var(--font-ui);
     font-size: var(--type-caption);
     font-weight: 400;
