@@ -206,18 +206,11 @@ jobs:
             --command "set -euo pipefail
               cd '${GCP_PROD_REPO_PATH}'
               git fetch origin main
-              test \$(git branch --show-current) = main
-              git show '${{ github.sha }}:scripts/release.py' | flock -n .git/release.lock python3 - deploy '${{ github.sha }}'"
+              test \"\$(git symbolic-ref -q HEAD)\" = refs/heads/main
+              git show '${{ github.sha }}:scripts/release.py' | flock -n .git/release.lock env GITHUB_RUN_ID='${{ github.run_id }}' python3 - deploy '${{ github.sha }}'"
 
       - name: Verify production frontend
-        run: |
-          for attempt in {1..30}; do
-            if curl --fail --silent --show-error https://san11pk.org > /dev/null; then
-              exit 0
-            fi
-            sleep 10
-          done
-          exit 1
+        run: python3 scripts/check_live.py
 
       - name: Verify production API health
         run: |
@@ -242,6 +235,12 @@ jobs:
             --command "set -euo pipefail
               cd '${GCP_PROD_REPO_PATH}'
               git show '${{ github.sha }}:scripts/release.py' | flock -n .git/release.lock python3 - '${RELEASE_RESULT}' '${{ github.sha }}'"
+
+      - name: Verify confirmed production version
+        run: |
+          python3 scripts/check_live.py --confirmed
+          echo "### [生产版本](https://san11pk.org/assets/version.html) · [${GITHUB_SHA:0:8}](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
+          echo "已核对线上提交、首页内容和 API 健康状态。" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Dump production diagnostics
         if: failure()

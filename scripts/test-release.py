@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import shutil
+from unittest.mock import patch
+import check_live
 import tempfile
 import threading
 
@@ -126,6 +128,21 @@ def check(web, api):
     assert json.loads(get('api.' + DOMAIN, '/v1/healthz'))['version'] == api
 
 
+def check_version(sha, status='verified'):
+    data = json.loads(get(DOMAIN, '/version.json'))
+    assert data['sha'] == sha and data['status'] == status, data
+    assert len(data['indexSha256']) == 64 and data['switchedAt'].endswith('Z')
+    assert data['runId'] == os.getenv('GITHUB_RUN_ID', '')
+    with patch.object(check_live, 'fetch', lambda path: get(DOMAIN, path).encode()):
+        check_live.check(sha, status == 'verified')
+        try:
+            check_live.check('0' * 40, False)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('A stale release was accepted')
+
+
 def monitor():
     while not stop.is_set():
         try:
@@ -157,19 +174,27 @@ def exercise():
     web = version('two')
     new = version('three', 'next')
     fourth = version('four', 'last')
+    write('.github/workflows/metadata.yml', '# metadata only')
+    run('git', 'add', '.github')
+    run('git', 'commit', '-qm', 'Test deployment (#123)')
+    metadata = output('git', 'rev-parse', 'HEAD')
     write('database/change.sql', '-- requires maintenance')
     run('git', 'add', '.')
     run('git', 'commit', '-qm', 'schema change')
     migration = output('git', 'rev-parse', 'HEAD')
     run('git', 'switch', '-q', 'main')
     deploy.deploy(web)
+    check_version(web, 'verifying')
     check('two', 'initial')
     assert get(DOMAIN, '/main-one.js') == 'one'
     assert deploy.service(BASE, 'back-end') == original
     deploy.finish(web, True)
+    check_version(web)
     deploy.deploy(new)
     check('three', 'next')
+    check_version(new, 'verifying')
     deploy.finish(new, False)
+    check_version(web)
     check('two', 'initial')
     assert deploy.service(BASE, 'auto-approval')
     assert not (deploy.STATE / 'blue').exists()
@@ -178,9 +203,14 @@ def exercise():
     check('three', 'next')
     deploy.deploy(fourth)
     deploy.finish(fourth, True)
+    check_version(fourth)
     check('four', 'last')
     assert not (deploy.STATE / 'blue').exists()
     assert deploy.service(deploy.api_compose('green'), 'auto-approval')
+    deploy.deploy(metadata)
+    deploy.finish(metadata, True)
+    check_version(metadata)
+    assert json.loads(get(DOMAIN, '/version.json'))['recentPRs'] == [123]
     try:
         deploy.deploy(migration)
     except ValueError as error:
