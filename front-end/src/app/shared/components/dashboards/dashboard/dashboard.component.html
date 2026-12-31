@@ -97,6 +97,7 @@
         <h2>{{emptyStateTitle}}</h2>
         <p>{{emptyStateText}}</p>
         <div class="dashboard-placeholder-actions" *ngIf="currentQuery || listRequest?.filter">
+            <button *ngIf="searchFailed" type="button" (click)="searchPackages(currentQuery)">重试</button>
             <button *ngIf="listRequest?.filter" mat-stroked-button color="primary" type="button" (click)="clearFilter()">
                 清除筛选
             </button>

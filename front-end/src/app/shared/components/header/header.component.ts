@@ -1,5 +1,7 @@
-import { Component, ElementRef, EventEmitter, HostListener, OnInit, Output, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router } from '@angular/router';
+import { filter, finalize, Subscription, switchMap, timer } from 'rxjs';
 import { FieldMask } from '@ngx-grpc/well-known-types';
 import { ProgressService } from 'src/app/progress.service';
 import { GlobalConstants } from 'src/app/common/global-constants';
@@ -16,7 +18,7 @@ import { SidenavService } from '../sidebar/sidenav.service';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css']
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
   @ViewChild('searchInput') searchInput;
   @ViewChild('searchBar') searchBar: ElementRef<HTMLElement>;
 
@@ -30,7 +32,8 @@ export class HeaderComponent implements OnInit {
   menuItems = ['a', 'b', 'c'];
 
   searchQuery: string = '';
-  private searchTimer: ReturnType<typeof setTimeout> | undefined;
+  private suggestionRequest?: Subscription;
+  suggestionsFailed = false;
   searchSuggestions: Package[] = [];
   searching = false;
   searchPanelOpen = false;
@@ -44,6 +47,14 @@ export class HeaderComponent implements OnInit {
     public progressService: ProgressService,
     private eventEmiter: EventEmiterService,
   ) {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationStart),
+      takeUntilDestroyed(),
+    ).subscribe(() => this.closeSearchPanel());
+  }
+
+  ngOnDestroy(): void {
+    this.suggestionRequest?.unsubscribe();
   }
 
   ngOnInit(): void {
@@ -165,31 +176,32 @@ export class HeaderComponent implements OnInit {
     this.closeSearchPanel();
   }
 
-  searchChanged() {
+  searchChanged(): void {
     this.searchPanelOpen = true;
-    clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => {
-      const query = this.searchQuery.trim();
-      if (query.length >= 2) {
-        this.searching = true;
-        this.san11pkService.searchPackages(query, 5, '').subscribe({
-          next: response => this.searchSuggestions = response.packages,
-          error: () => this.searchSuggestions = [],
-          complete: () => this.searching = false,
-        });
-      } else {
-        this.searchSuggestions = [];
-        this.searching = false;
-      }
-    }, 350);
+    this.resetSuggestions();
+    const query = this.searchQuery.trim();
+    if (query.length < 2) return;
+
+    this.searching = true;
+    // Keep the debounce and the RPC under one subscription so typing cancels both immediately.
+    this.suggestionRequest = timer(350).pipe(
+      switchMap(() => this.san11pkService.searchPackages(query, 5, '')),
+      finalize(() => this.searching = false),
+    ).subscribe({
+      next: response => this.searchSuggestions = response.packages.slice(0, 5),
+      error: () => this.suggestionsFailed = true,
+    });
   }
 
-  openSearchPanel(): void {
-    this.searchPanelOpen = true;
+  private resetSuggestions(): void {
+    this.suggestionRequest?.unsubscribe();
+    this.searchSuggestions = [];
+    this.suggestionsFailed = false;
   }
 
   closeSearchPanel(blurInput = true): void {
     this.searchPanelOpen = false;
+    this.resetSuggestions();
     if (blurInput) {
       this.searchInput?.nativeElement?.blur();
     }
@@ -198,23 +210,17 @@ export class HeaderComponent implements OnInit {
   submitSearch(): void {
     const query = this.searchQuery.trim();
     if (!query) return;
-    this.searchSuggestions = [];
-    this.searching = false;
     this.closeSearchPanel();
     this.router.navigate(['/search'], { queryParams: { query } });
   }
 
   clearSearch(): void {
     this.searchQuery = '';
-    this.searchSuggestions = [];
-    this.searching = false;
     this.closeSearchPanel();
   }
 
   openSearchSuggestion(san11Package: Package): void {
-    this.searchSuggestions = [];
-    this.searchQuery = '';
-    this.closeSearchPanel();
+    this.clearSearch();
     this.router.navigate(san11Package.name.split('/'));
   }
 
