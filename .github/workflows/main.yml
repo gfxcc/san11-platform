@@ -172,7 +172,12 @@ jobs:
       - name: Exercise release switch and rollback
         run: |
           CREDENTIALS_DIR=/tmp docker compose -f compose.yaml -f compose.prod.yaml -f compose.release.yaml config --quiet
+          python3 scripts/test_gateway.py
           python3 scripts/test-release.py
+
+      - name: Summarize pre-deploy failure
+        if: failure()
+        run: echo '镜像构建或切换演练失败，本次没有执行生产部署。' >> "$GITHUB_STEP_SUMMARY"
 
   deploy-prod:
     name: Deploy production
@@ -198,6 +203,10 @@ jobs:
       - name: Set up gcloud
         uses: google-github-actions/setup-gcloud@v2
 
+      - name: Record previous live revision
+        id: previous
+        run: python3 scripts/release_summary.py --before
+
       - name: Deploy on production VM
         id: rollout
         run: |
@@ -213,9 +222,11 @@ jobs:
               git show '${{ github.sha }}:scripts/release.py' | flock -n .git/release.lock env GITHUB_RUN_ID='${{ github.run_id }}' python3 - deploy '${{ github.sha }}'"
 
       - name: Verify production frontend
+        id: homepage
         run: python3 scripts/check_live.py
 
       - name: Verify production API health
+        id: health
         run: |
           for attempt in {1..30}; do
             if curl --fail --silent --show-error https://api.san11pk.org/v1/healthz | grep -q '"status":"ok"'; then
@@ -225,7 +236,12 @@ jobs:
           done
           exit 1
 
+      - name: Verify anonymous Gateway catalog and versions
+        id: catalog
+        run: python3 scripts/check_gateway.py
+
       - name: Confirm release or restore previous routes
+        id: confirm
         if: always() && steps.rollout.outcome == 'success'
         env:
           RELEASE_RESULT: ${{ job.status == 'success' && 'success' || 'failure' }}
@@ -240,10 +256,23 @@ jobs:
               git show '${{ github.sha }}:scripts/release.py' | flock -n .git/release.lock python3 - '${RELEASE_RESULT}' '${{ github.sha }}'"
 
       - name: Verify confirmed production version
+        id: confirmed
         run: |
           python3 scripts/check_live.py --confirmed
           echo "### [生产版本](https://san11pk.org/assets/version.html) · [${GITHUB_SHA:0:8}](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
-          echo "已核对线上提交、首页内容和 API 健康状态。" >> "$GITHUB_STEP_SUMMARY"
+          echo "已核对线上提交、首页内容、API 健康状态和匿名资源查询。" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report failed gate and current production version
+        if: failure()
+        env:
+          PREVIOUS_SHA: ${{ steps.previous.outputs.sha }}
+          GATE_ROLLOUT: ${{ steps.rollout.outcome }}
+          GATE_HOMEPAGE: ${{ steps.homepage.outcome }}
+          GATE_CATALOG: ${{ steps.catalog.outcome }}
+          GATE_HEALTH: ${{ steps.health.outcome }}
+          GATE_CONFIRM: ${{ steps.confirm.outcome }}
+          GATE_CONFIRMED: ${{ steps.confirmed.outcome }}
+        run: python3 scripts/release_summary.py
 
       # Never copy raw application logs or process arguments into CI.
       - name: Show production container status
