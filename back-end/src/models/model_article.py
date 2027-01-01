@@ -3,6 +3,8 @@ from typing import List, Optional
 
 import attrs
 
+from core.rich_text import editor_html
+
 from core.models.base import ListOptions
 from models.model_comment import ModelComment
 from models.plugins.tracklifecycle import TrackLifecycle
@@ -24,7 +26,7 @@ class ModelArticle(Likeable, TrackLifecycle, ModelBase[pb.Article]):
     # E.g. `articles/12345`
     name: str = StrAttrib()
     subject: str = StrAttrib()
-    content: str = StrAttrib()
+    content: str = StrAttrib(proto_converter=editor_html)
     author_id: int = IntAttrib()
     state: int = IntAttrib()
     tags: List[str] = StrListAttrib()

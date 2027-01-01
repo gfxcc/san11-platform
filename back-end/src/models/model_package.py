@@ -4,6 +4,8 @@ import os
 from typing import List, Optional, Tuple
 
 import attrs
+
+from core.rich_text import editor_html
 from google.protobuf import message
 
 from core.errors.exceptions import NotFound
@@ -53,7 +55,7 @@ class ModelPackage(Likeable, Subscribable, TrackLifecycle, ModelBase[pb.Package]
     # E.g. `categories/1/packages/123`
     name: str = StrAttrib()
     package_name: str = StrAttrib()
-    description: str = StrAttrib()
+    description: str = StrAttrib(proto_converter=editor_html)
     create_time: datetime.datetime = DatetimeAttrib(
         proto_converter=LegacyDatetimeProtoConverter(),
     )

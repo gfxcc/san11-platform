@@ -4,6 +4,8 @@ import os
 from typing import Optional
 
 import attrs
+
+from core.rich_text import editor_html
 from models.plugins.tracklifecycle import TrackLifecycle
 from integrations.files.file_server import (BucketClass, FileServerType,
                                       get_file_server)
@@ -143,7 +145,7 @@ class ModelBinary(TrackLifecycle, ModelBase[pb.Binary]):
         proto_converter=VersionProtoConverter(),
         db_converter=VersionStorageConverter(),
     )
-    description: str = StrAttrib()
+    description: str = StrAttrib(proto_converter=editor_html)
     tag: str = StrAttrib()
     size: str = StrAttrib()
     # BEGINNING - OneOf field resource

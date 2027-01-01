@@ -5,6 +5,8 @@
 
 {$DOMAIN} {
     root * /srv
+    # Observation only. Keep existing editor and download integrations working.
+    header Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://api.san11pk.org:8090 https://api.san11pk.org; frame-src 'none'; object-src 'none'; form-action 'self'; report-uri /_traffic/csp"
     handle /_traffic/* {
         reverse_proxy gateway:8081 {
             header_up X-Traffic-Address {remote_host}
