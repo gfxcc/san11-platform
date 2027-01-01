@@ -29,7 +29,7 @@ export class FeedbackCardComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.loadFeedback();
+    if (signedIn()) this.loadFeedback();
   }
 
   ngOnDestroy(): void {

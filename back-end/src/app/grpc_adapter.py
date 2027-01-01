@@ -8,7 +8,9 @@ from typing import Callable, TypeVar
 import grpc
 from google.protobuf import message
 
+from core.common.env import is_prod
 from core.errors.exceptions import Excep
+from app.request_limits import production_limits
 from app.handler_context import HandlerContext
 
 logger = logging.getLogger(os.path.basename(__file__))
@@ -38,20 +40,19 @@ def grpc_abort_on_exception(
             request: _REQUEST_T,
             context: grpc.ServicerContext) -> _RESPONSE_T:
         try:
-            logger.debug(f'Call to {func} -- request={request}')
+            if is_prod():
+                production_limits.check(func.__name__, request, dict(context.invocation_metadata()))
             handler_context = HandlerContext.from_service_context(context)
             return func(this, request, handler_context)
         except Excep as err:
-            logger.info(f'Client space error: {err}', exc_info=True)
-            logger.info(f'request={request}')
-            logger.info(f'context={dict(context.invocation_metadata())}')
+            # Requests, metadata and exception messages may contain passwords,
+            # session IDs, email addresses and verification codes.
+            logger.info('RPC %s rejected code=%s', func.__name__, err.code)
             context.abort(
                 code=_STATUS_CODES.get(err.code, grpc.StatusCode.UNKNOWN),
                 details=err.message,
             )
         except Exception as err:
-            logger.error(f'Server space error: {err}', exc_info=True)
-            logger.error(f'request={request}')
-            logger.error(f'context={dict(context.invocation_metadata())}')
+            logger.error('RPC %s failed type=%s', func.__name__, type(err).__name__)
             context.abort(code=grpc.StatusCode.INTERNAL, details='Internal error')
     return wrapper

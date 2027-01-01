@@ -146,6 +146,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
         run: npm run e2e:playwright
 
+      - name: Check production and preview browser origins against local Envoy
+        run: python3 scripts/check_web_origins.py
+
       - name: Check compiled gateway against the development backend
         run: |
           docker compose -f compose.yaml -f compose.dev.yaml exec -T gateway \
@@ -242,7 +245,8 @@ jobs:
           echo "### [生产版本](https://san11pk.org/assets/version.html) · [${GITHUB_SHA:0:8}](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
           echo "已核对线上提交、首页内容和 API 健康状态。" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Dump production diagnostics
+      # Never copy raw application logs or process arguments into CI.
+      - name: Show production container status
         if: failure()
         run: |
           gcloud compute ssh \
@@ -251,5 +255,4 @@ jobs:
             "${GCP_PROD_SSH_USER}@${GCP_PROD_INSTANCE}" \
             --project "${GCP_PROJECT_ID}" \
             --command "cd '${GCP_PROD_REPO_PATH}' && \
-              docker compose -f compose.yaml -f compose.prod.yaml ps && \
-              docker compose -f compose.yaml -f compose.prod.yaml logs --tail=200"
+              docker ps --all --format '{{.Names}} {{.Status}}'"

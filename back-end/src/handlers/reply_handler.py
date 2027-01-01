@@ -2,6 +2,9 @@ import logging
 import os
 
 from app.handler_context import HandlerContext
+from core.errors.validation import require_permission
+from core.resources.name_util import get_parent
+from handlers.content_access import require_comment_parent
 from core.errors.exceptions import InvalidArgument
 from core.models.base import FieldMask, HandlerBase, merge_resource
 from models.model_reply import ModelReply
@@ -22,6 +25,7 @@ class ReplyHandler(HandlerBase):
 
     def create(self, parent: str, reply: ModelReply,
                handler_context: HandlerContext) -> ModelReply:
+        require_comment_parent(get_parent(parent), handler_context.user)
         user_id = handler_context.authenticated_user.user_id
         reply.author_id = user_id
         grand_parent = find_resource(ResourceName.from_str(parent).parent)
@@ -41,6 +45,8 @@ class ReplyHandler(HandlerBase):
 
     def update(self, update_reply: ModelReply, update_mask: FieldMask,
                handler_context: HandlerContext) -> ModelReply:
+        require_permission(bool(update_mask.paths) and update_mask.paths <= {'text', 'like_count'})
+        require_comment_parent(get_parent(get_parent(update_reply.name)), handler_context.user)
         sanitized_update_mask = FieldMask(
             set(update_mask.paths) - {'like_count', 'dislike_count'})
         reply = merge_resource(base_resource=self.reply_repository.get(update_reply.name),

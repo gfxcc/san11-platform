@@ -115,7 +115,7 @@ class ResourceRepository(Generic[_RESOURCE_T]):
         resource.name = base_storage.build_resource_name(
             parent, self.model_class._DB_TABLE, resource_id)
         self._update(resource)
-        logger.debug(f'CREATED: {resource}')
+        logger.debug('CREATED %s', type(resource).__name__)
 
     def update(self,
                resource: _RESOURCE_T,
@@ -146,7 +146,7 @@ class ResourceRepository(Generic[_RESOURCE_T]):
             resource_id,
             resource.to_db(),
         )
-        logger.debug(f'UPDATED {resource}')
+        logger.debug('UPDATED %s', type(resource).__name__)
 
     def delete(self,
                resource: _RESOURCE_T,
@@ -155,7 +155,7 @@ class ResourceRepository(Generic[_RESOURCE_T]):
         parent, resource_id = base_storage.parse_name(
             self.model_class._DB_TABLE, resource.name)
         self.storage.delete(self.model_class._DB_TABLE, parent, resource_id)
-        logger.debug(f'DELETED: {resource}')
+        logger.debug('DELETED %s', type(resource).__name__)
         return resource
 
 

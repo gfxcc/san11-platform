@@ -1,5 +1,11 @@
 import logging
 import os
+import re
+from dataclasses import replace
+
+from core.resources.name_util import get_parent
+from core.errors.validation import require_permission
+from handlers.content_access import require_comment_parent, require_thread_parent, require_visible
 from typing import List, Tuple
 
 from core.errors.exceptions import NotFound, InvalidArgument
@@ -30,6 +36,13 @@ class ActivityHandler:
         self.activity_repository = activity_repository or repository_for(ModelActivity)
 
     def list(self, list_options: ListOptions, handler_context: HandlerContext) -> Tuple[List[pb.Activity], str]:
+        user = handler_context.user
+        private = user and (user.is_admin() or list_options.parent == user.name)
+        if not private:
+            require_permission(bool(re.fullmatch(r'users/[0-9]+', list_options.parent or '')))
+            # Public profiles show only publications, never downloads or subscriptions.
+            list_options = replace(list_options, order_by='create_time desc',
+                                   filter=f'action={Action.CREATE.value} OR action={Action.UPDATE.value}')
         activities, next_page_token = self.activity_repository.list(list_options)
 
         enriched_activities = []
@@ -39,6 +52,17 @@ class ActivityHandler:
                 resource = find_resource(activity.resource_name)
             except NotFound:
                 resource = None
+            if not private:
+                if (activity.action not in (Action.CREATE.value, Action.UPDATE.value)
+                        or not isinstance(resource, (ModelArticle, ModelThread, ModelPackage))
+                        or resource.state != pb.NORMAL
+                        or f'users/{resource.author_id}' != list_options.parent):
+                    continue
+                if isinstance(resource, ModelThread):
+                    try:
+                        require_thread_parent(get_parent(resource.name), None)
+                    except NotFound:
+                        continue
             view = view_visitor.visit(resource) if isinstance(
                 resource,
                 (ModelArticle, ModelBinary, ModelComment, ModelPackage,
@@ -60,6 +84,14 @@ class ActivityHandler:
             target, ModelBase), f'Resource {type(target)} is not Likeable'
 
         actor = handler_context.authenticated_user
+        if isinstance(target, (ModelPackage, ModelArticle, ModelThread)):
+            require_visible(target, actor)
+        if isinstance(target, ModelThread):
+            require_thread_parent(get_parent(target.name), actor)
+        elif isinstance(target, ModelComment):
+            require_comment_parent(get_parent(target.name), actor)
+        elif isinstance(target, ModelReply):
+            require_comment_parent(get_parent(get_parent(target.name)), actor)
         if action == Action.LIKE:
             target.toggle_like(actor.name)
         elif action == Action.DISLIKE:

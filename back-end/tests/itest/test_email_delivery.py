@@ -8,6 +8,8 @@ import grpc
 from psycopg2.pool import ThreadedConnectionPool
 import pytest
 
+from app import grpc_adapter
+from app.request_limits import RequestLimits
 from app.protos import san11_platform_pb2 as pb
 from app.protos.san11_platform_pb2_grpc import San11PlatformStub
 from app.san11_platform_server import create_server
@@ -47,6 +49,8 @@ def test_ses_verification_resend_failure_and_rollback(monkeypatch, mode):
     clock = Mock()
     clock.monotonic.return_value = 10
     monkeypatch.setattr(mail_config, 'time', clock)
+    # Advance a deterministic clock instead of sleeping between real RPCs.
+    monkeypatch.setattr(grpc_adapter, 'production_limits', RequestLimits(clock.monotonic))
     server = create_server(max_workers=1)
     port = server.add_insecure_port('127.0.0.1:0')
     server.start()
@@ -69,8 +73,14 @@ def test_ses_verification_resend_failure_and_rollback(monkeypatch, mode):
 
             first = send()
             assert verify(first)
+            with pytest.raises(grpc.RpcError) as throttled:
+                send()
+            assert throttled.value.code() == grpc.StatusCode.RESOURCE_EXHAUSTED
+            assert client.send_raw_email.call_count == 1 and verify(first)
+            clock.monotonic.return_value += 61
             second = send()
             assert verify(second) and not verify(first)
+            clock.monotonic.return_value += 61
             client.send_raw_email.side_effect = TimeoutError('provider unavailable')
             with pytest.raises(grpc.RpcError) as error:
                 send()
@@ -78,7 +88,7 @@ def test_ses_verification_resend_failure_and_rollback(monkeypatch, mode):
             assert 'provider unavailable' not in error.value.details()
             gmail_send.assert_not_called()
             ssm.get_parameter.return_value = {'Parameter': {'Value': '{"mode":"gmail"}'}}
-            clock.monotonic.return_value += 31
+            clock.monotonic.return_value += 61
             stub.SendVerificationCode(pb.SendVerificationCodeRequest(email=address), timeout=5)
             gmail_send.assert_called_once()
             assert client.send_raw_email.call_count == 3

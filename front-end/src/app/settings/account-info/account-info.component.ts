@@ -108,6 +108,7 @@ export class AccountInfoComponent implements OnInit {
   }
 
   onValidateEmail(stepper: MatStepper) {
+    if (!this.canSubmitChanges()) return;
     const request = new VerifyEmailRequest({
       email: this.email.value,
       verificationCode: this.verificationCode.value
@@ -147,7 +148,16 @@ export class AccountInfoComponent implements OnInit {
     }, 1000);
   }
 
+  private canSubmitChanges(): boolean {
+    if (this.email.value !== this.user.email && this.password.value) {
+      this.notificationService.warn('请分别修改邮箱和密码，每次使用新的验证码。');
+      return false;
+    }
+    return this.basicInfoForm.valid;
+  }
+
   onBasicInfoNext(stepper: MatStepper) {
+    if (!this.canSubmitChanges()) return;
     if (!this.requiresVerification) {
       this.prepareUpdateUser();
       this.onUpdateUser();
@@ -167,6 +177,8 @@ export class AccountInfoComponent implements OnInit {
   }
 
   onUpdateUser() {
+    if (!this.canSubmitChanges()) return;
+    this.prepareUpdateUser();
     let paths = [];
     if (this.updatedUser.username) {
       paths.push('username');
@@ -181,7 +193,7 @@ export class AccountInfoComponent implements OnInit {
         updateMask: new FieldMask({
           paths: paths
         })
-      })).subscribe({
+      }), this.updatedUser.email ? this.verificationCode.value.trim() : undefined).subscribe({
         next: (resp: User) => {
           saveUser(resp);
           this.notificationService.success('更新成功 2s后刷新页面');

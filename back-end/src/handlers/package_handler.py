@@ -7,6 +7,7 @@ from core.common.env import Env, get_env
 from core.errors.exceptions import PermissionDenied
 from core.errors.validation import require_admin, require_authenticated, require_permission
 from app.handler_context import HandlerContext
+from handlers.content_access import require_visible, visible
 from core.models.base import (Context, FieldMask, HandlerBase, ModelBase,
                                 merge_resource)
 from core.models.base import ListOptions
@@ -39,8 +40,10 @@ def verify_package_update_permission(
         update_mask: FieldMask,
         requester: Optional[ModelUser]) -> None:
     paths = set(update_mask.paths)
+    require_permission(bool(paths))
     if paths <= PACKAGE_VISITOR_FIELDS:
         require_authenticated(requester)
+        require_visible(current, requester)
         return
 
     requester = require_authenticated(requester)
@@ -61,22 +64,7 @@ def verify_package_update_permission(
 
 def filter_packages_based_on_requester(packages: Iterable[ModelPackage],
                                        requester: Optional[ModelUser]) -> List[ModelPackage]:
-    if requester is None:
-        # Most users (including anonymous users) should only see packages in
-        # `NORMAL` state.
-        packages = list(filter(lambda x: x.state in [
-            pb.ResourceState.NORMAL], packages))
-    else:
-        # Admin user can see all packages.
-        # Users who also publish packages will also see packages they published
-        # in `HIDDEN`, `UNDER_REVIEW` state.
-        packages = list(filter(lambda x: requester.type == pb.User.UserType.ADMIN or
-                               x.state == pb.ResourceState.NORMAL or
-                               (x.author_id == requester.user_id and
-                                x.state in [pb.ResourceState.HIDDEN,
-                                            pb.ResourceState.UNDER_REVIEW]),
-                               packages))
-    return packages
+    return [package for package in packages if visible(package, requester)]
 
 
 class PackageHandler(HandlerBase):
@@ -102,11 +90,13 @@ class PackageHandler(HandlerBase):
                     link=view.name,
                     image_preview=view.image_url)
         except Exception as err:
-            logger.error(f'Failed to notify admin: {err}')
+            logger.error('Failed to notify admin: %s', type(err).__name__)
         return package
 
     def get(self, name: str, handler_context: HandlerContext) -> ModelPackage:
-        return self.package_repository.get(name)
+        package = self.package_repository.get(name)
+        require_visible(package, handler_context.user)
+        return package
 
     def list(self, list_options: ListOptions, handler_context: HandlerContext) -> Tuple[List[ModelPackage], str]:
         # (TODO): Due to ListOptions.filter does not support `OR` operation, we

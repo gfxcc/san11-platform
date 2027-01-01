@@ -36,7 +36,6 @@ def get_gcloud_credentials() -> Credentials:
     filename = _require_credential_file('GCLOUD_CREDENTIALS_FILE', 'Google Cloud')
     credentials, _ = google.auth.load_credentials_from_file(filename)
 
-    logger.debug(f'Loaded credentials: {credentials} {type(credentials)}')
     assert isinstance(credentials, Credentials)
     return credentials
 

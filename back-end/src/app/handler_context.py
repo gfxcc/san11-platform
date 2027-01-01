@@ -16,6 +16,7 @@ class HandlerContext:
     user: Optional[ModelUser]
     client: Optional[str]
     service_context: Optional[grpc.ServicerContext]
+    session: Optional[Session] = attrs.field(default=None, repr=False)
 
     @property
     def authenticated_user(self) -> ModelUser:
@@ -39,10 +40,11 @@ class HandlerContext:
         except (Unauthenticated, NotFound):
             return cls(user=None, service_context=None, client=client)
         else:
-            return cls(user=session.user, service_context=service_context, client=client)
+            return cls(user=session.user, service_context=service_context, client=client,
+                       session=session)
     
     def __str__(self) -> str:
-        return f'HandlerContext(user={self.user}, client={self.client})'
+        return f'HandlerContext(authenticated={self.user is not None})'
 
 
 def _metadata_text(value: Optional[Union[str, bytes]]) -> Optional[str]:

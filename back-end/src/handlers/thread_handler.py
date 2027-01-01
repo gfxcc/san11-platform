@@ -3,6 +3,9 @@ import os
 from typing import Iterable, List, Tuple
 
 from app.handler_context import HandlerContext
+from core.errors.validation import require_permission
+from core.resources.name_util import get_parent
+from handlers.content_access import require_thread_parent, require_visible
 from core.models.base import (FieldMask, HandlerBase, ListOptions,
                                 merge_resource)
 from models.model_article import ModelArticle
@@ -27,6 +30,8 @@ class ThreadHandler(HandlerBase):
         self.thread_repository = thread_repository or repository_for(ModelThread)
 
     def create(self, parent: str, thread: ModelThread, handler_context) -> ModelThread:
+        require_thread_parent(parent, handler_context.user)
+        thread.pinned = False
         thread.author_id = handler_context.authenticated_user.user_id
         thread.state = pb.ResourceState.NORMAL
         self.thread_repository.create(
@@ -38,6 +43,8 @@ class ThreadHandler(HandlerBase):
 
     def get(self, name: str, handler_context: HandlerContext) -> ModelThread:
         thread = self.thread_repository.get(name)
+        require_visible(thread, handler_context.user)
+        require_thread_parent(get_parent(thread.name), handler_context.user)
         thread.view_count += 1
         self.thread_repository.update(thread, update_update_time=False)
         return thread
@@ -47,6 +54,7 @@ class ThreadHandler(HandlerBase):
         list_options.order_by = f'pinned desc, {requested_order_by}'
 
         if not (handler_context.user and handler_context.user.is_admin()):
+            require_thread_parent(list_options.parent, handler_context.user)
             normal_state_filter = f'state={pb.ResourceState.NORMAL}'
             list_options.filter = _merge_filters(
                 list_options.filter, normal_state_filter)
@@ -54,6 +62,10 @@ class ThreadHandler(HandlerBase):
         return threads, next_page_token
 
     def update(self, update_thread: ModelThread, update_mask: FieldMask, handler_context) -> ModelThread:
+        require_permission(bool(update_mask.paths) and update_mask.paths <= {
+            'subject', 'content', 'tags', 'pinned', 'state'})
+        if update_mask.has('state'):
+            require_permission(handler_context.user.is_admin() and update_thread.state in (pb.NORMAL, pb.HIDDEN))
         thread: ModelThread = merge_resource(
             self.thread_repository.get(update_thread.name), update_thread, update_mask)
         return self.thread_repository.update(

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import List, Optional, Tuple, Union
 
+from core.errors.exceptions import InvalidArgument
+
 logger = logging.getLogger(os.path.basename(__file__))
 
 _FILTER_ITEM_PATTERN = r'(?P<field_name>\w+) ?(?P<comp_op>=|!=|<|>|<=|>=|:) ?(?P<value>("[\w */@.:+-]+"|[0-9.]+|true|false))'
@@ -40,10 +42,14 @@ class OrderByItem:
         for segment in order_by.split(','):
             if not segment:
                 continue
-            segment = segment.strip()
-            field_name = segment.split()[0]
-            order = OrderOptions.DESCENDING if segment.upper().endswith(
-                ' DESC') else OrderOptions.ASCENDING
+            # These identifiers become JSON field names in storage queries.
+            match = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*)(?:\s+(asc|desc))?',
+                                 segment.strip(), re.IGNORECASE | re.ASCII)
+            if not match:
+                raise InvalidArgument('排序参数无效')
+            field_name, direction = match.groups()
+            order = (OrderOptions.DESCENDING if (direction or '').lower() == 'desc'
+                     else OrderOptions.ASCENDING)
             ret.append(cls(field_name, order))
 
         return ret
