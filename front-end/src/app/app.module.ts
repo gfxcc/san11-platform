@@ -1,9 +1,11 @@
+import { isPreview } from './common/preview';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { GrpcCoreModule } from '@ngx-grpc/core';
+import { PreviewInterceptor } from './common/preview-interceptor';
+import { GRPC_INTERCEPTORS, GrpcCoreModule } from '@ngx-grpc/core';
 import { GrpcWebClientModule } from '@ngx-grpc/grpc-web-client';
 import { RegisterComponent } from './account-management/register/register.component';
 import { SigninComponent } from './account-management/signin/signin.component';
@@ -43,6 +45,9 @@ import { SharedModule } from './shared/shared.module';
     ForumModule,
     PersonalModule,
   ],
-  providers: [provideHttpClient(withInterceptorsFromDi())],
+  providers: [
+    provideHttpClient(withInterceptorsFromDi()),
+    ...(isPreview ? [{ provide: GRPC_INTERCEPTORS, useClass: PreviewInterceptor, multi: true }] : []),
+  ],
 })
 export class AppModule { }

@@ -616,3 +616,15 @@ h5 {
         padding: 0 12px;
     }
 }
+
+.review-badge {
+    flex: none;
+    border-radius: 20px;
+    background: #fff3d5;
+    color: #754407;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+}

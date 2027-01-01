@@ -13,18 +13,24 @@
         <app-panel-heading heading="版本" />
         <span class="version-summary-pill" *ngIf="totalVersionCount > 0">{{versionHealthText}}</span>
     </div>
-    <button *ngIf="hasEditPermission" class="action-button action-secondary update-button"
+    <button *ngIf="branchs && hasEditPermission" class="action-button action-secondary update-button"
         mat-stroked-button aria-label="发布新版本" (click)="onUpdate()">
         <mat-icon>add</mat-icon>
         发布新版本
     </button>
 </div>
 
-<mat-tab-group dynamicHeight [(selectedIndex)]="this.tabSelectedIndex"
+<div *ngIf="linkMissing" class="missing-version" role="status">
+    <mat-icon>link_off</mat-icon>
+    <span>找不到分享的版本，可能已被删除或链接有误。请核对版本后再下载。</span>
+</div>
+
+<mat-tab-group dynamicHeight [(selectedIndex)]="tabSelectedIndex"
+    (animationDone)="scrollToLinkedVersion()"
     class="version-tabs">
     <div *ngFor="let branch of branchs">
         <mat-tab [label]="branch.name" [disabled]="branch.disabled">
-            <branch [branch]="branch" [package]="package"
+            <branch [branch]="branch" [package]="package" [linkedBinary]="linkedBinary"
                 [editorPermission]="hasEditPermission"
                 [descriptionEditable]="isAuthor"
                 (reload)="this.loadBinaries()"

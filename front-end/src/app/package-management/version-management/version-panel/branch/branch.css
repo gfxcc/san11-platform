@@ -1,7 +1,3 @@
-.branch-panel {
-    overflow-x: auto;
-}
-
 .recommended-version {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -128,7 +124,48 @@
     text-align: right;
 }
 
-.action-cluster {
+.action-cluster .mat-mdc-icon-button {
+    --mdc-icon-button-state-layer-size: 40px;
+    padding: 8px;
+    color: var(--primary-strong);
+}
+
+.version-links {
+    display: flex;
+    flex: 1 0 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.version-links button {
+    color: var(--primary-strong);
+    min-height: var(--ui-control-height);
+    letter-spacing: 0;
+    padding: 0 8px;
+}
+
+.version-links mat-icon {
+    margin: 0 4px 0 0;
+}
+
+.recommended-version.linked-version,
+.version-table tr.mat-mdc-row.linked-version {
+    box-shadow: inset 3px 0 var(--primary-strong);
+    background: var(--primary-soft);
+}
+
+.shared-badge {
+    display: inline-flex;
+    margin-inline: 4px;
+    padding: 3px 8px;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-strong);
+    border-radius: 999px;
+    color: var(--primary-strong);
+    background: var(--surface);
+    vertical-align: middle;
+    white-space: nowrap;
 }
 
 .download-action {
@@ -175,27 +212,67 @@
     font-weight: var(--weight-strong);
 }
 
-@container version-panel (max-width: 640px) {
-    :host {
+/* On narrow panels keep the version and its actions together without sideways scrolling. */
+@container version-panel (max-width: 740px) {
+    .version-table {
+        min-width: 0;
         display: block;
     }
 
-    .branch-panel {
+    .version-table .mat-mdc-header-row {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    :host ::ng-deep .version-table tbody {
+        display: block;
+    }
+
+    .version-table tr.mat-mdc-row {
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        height: auto;
+        padding: 10px var(--ui-gutter);
+        border-top: 1px solid var(--border-color);
+    }
+
+    .version-table td.mat-mdc-cell {
+        border: none;
+        padding: 0;
+        width: auto;
+        min-width: 0;
+        font-size: var(--type-meta);
+    }
+
+    .version-table .version-column-cell,
+    .version-table .actions-cell {
+        flex-basis: 100%;
+    }
+
+    .version-log-button {
+        padding-left: 4px;
         max-width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow-wrap: anywhere;
     }
 
-    .version-table {
-        min-width: 520px;
+    .count-cell::after {
+        content: ' 次下载';
     }
 
-    .version-column-cell {
-        min-width: 128px;
+    .action-cluster {
+        justify-content: flex-start;
     }
+}
 
-    .actions-cell {
-        width: 190px;
+@container version-panel (max-width: 640px) {
+    .version-links {
+        justify-content: center;
     }
 
     .recommended-version {
@@ -213,11 +290,6 @@
 
     .recommended-actions .recommended-download {
         flex-basis: 100%;
-    }
-
-    .action-cluster {
-        flex-wrap: wrap;
-        justify-content: flex-end;
     }
 
     .download-action,

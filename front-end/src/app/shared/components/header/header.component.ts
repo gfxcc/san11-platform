@@ -1,3 +1,4 @@
+import { isPreview } from 'src/app/common/preview';
 import { Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
@@ -19,6 +20,7 @@ import { SidenavService } from '../sidebar/sidenav.service';
   styleUrls: ['./header.component.css']
 })
 export class HeaderComponent implements OnInit, OnDestroy {
+  readonly preview = isPreview;
   @ViewChild('searchInput') searchInput;
   @ViewChild('searchBar') searchBar: ElementRef<HTMLElement>;
 

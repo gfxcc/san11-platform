@@ -1,5 +1,5 @@
 <div class="sidebar-shell">
-    <button class="create-button" mat-flat-button color="primary" (click)="onClickCreateTool()">
+    <button *ngIf="!preview" class="create-button" mat-flat-button color="primary" (click)="onClickCreateTool()">
         <mat-icon>add</mat-icon>
         <span>创建</span>
     </button>
@@ -8,7 +8,7 @@
 
         <mat-selection-list #categoryNav [multiple]="false" class="nav-list">
             <div class="section-label">个人</div>
-            <mat-list-option *ngFor="let item of personalModules" [value]="item" (click)="onClickSidenav(item)">
+            <mat-list-option *ngFor="let item of personalModules" [value]="item" [selected]="item.value===selectedCategory" (click)="onClickSidenav(item)">
                 <div class="nav-link">
                     <mat-icon>{{item.icon}}</mat-icon>
                     <span>{{item.text}}</span>
@@ -24,7 +24,7 @@
                 </div>
             </mat-list-option>
 
-            <div class="section-label">社区</div>
+            <div *ngIf="!preview" class="section-label">社区</div>
             <mat-list-option *ngFor="let webModule of webModules" [value]="webModule"
                 [selected]="webModule.value===this.selectedCategory" (click)="onCategoryLabelClick(webModule)">
                 <div class="nav-link">
@@ -54,7 +54,7 @@
 
     </div>
 
-    <div *ngIf="showDevEnvironmentBadge" class="sidebar-environment-badge" aria-label="开发环境">
+    <div *ngIf="showDevEnvironmentBadge" class="sidebar-environment-badge" [attr.aria-label]="preview ? '内部测试' : '开发环境'">
         <mat-icon>code</mat-icon>
         <span>{{devEnvironmentLabel}}</span>
     </div>

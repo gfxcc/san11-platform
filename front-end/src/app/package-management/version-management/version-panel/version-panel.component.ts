@@ -1,7 +1,9 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, EventEmitter, inject, Injector, Input, OnChanges, OnInit, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { EMPTY, expand, reduce, Subscription } from 'rxjs';
 import { LazyDialogService } from 'src/app/common/lazy-dialog.service';
-import { MatPaginator } from "@angular/material/paginator";
-import { Binary, ListBinariesRequest, ListBinariesResponse, Package } from "../../../../proto/san11-platform.pb";
+import { Binary, ListBinariesRequest, Package } from "../../../../proto/san11-platform.pb";
 import { NotificationService } from "../../../common/notification.service";
 import { BinaryService } from "../../../service/binary-service";
 import { San11PlatformServiceService } from "../../../service/san11-platform-service.service";
@@ -15,17 +17,25 @@ import { Branch } from "./branch/branch.component";
   templateUrl: './version-panel.component.html',
   styleUrls: ['./version-panel.component.css']
 })
-export class VersionPanelComponent implements OnInit {
+export class VersionPanelComponent implements OnInit, OnChanges {
   @Input() package: Package;
   @Output() downloadEvent = new EventEmitter();
-  @ViewChild(MatPaginator) paginator: MatPaginator;
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private request?: Subscription;
+  private loadedName?: string;
+  private scrollPending = false;
+
+  linkedBinary?: Binary;
+  linkMissing = false;
 
   downloadProgressBar = false;
   downloadProgress: number;
   unit: string = "Mbps";
   speed: number = 0;
-
-  displayedColumns: string[] = ['version', 'createTime', 'size', 'downloadCount', 'actions'];
 
   branchs: Branch[];
   tabSelectedIndex = 0;
@@ -38,28 +48,67 @@ export class VersionPanelComponent implements OnInit {
   ) {
   }
 
-  ngOnInit(): void {
-    this.loadBinaries();
+  ngOnChanges(): void {
+    // Angular can reuse the package detail component for a different package.
+    if (this.package?.name && this.loadedName !== this.package.name) this.loadBinaries();
   }
 
-  loadBinaries() {
-    this.binaryService.listBinaries(new ListBinariesRequest({
-      parent: this.package.name
-    })).subscribe(
-      (resp: ListBinariesResponse) => {
-        this.branchs = ConvertToBranchs(resp.binaries, getCategoryId(this.package.name));
-        // Set tabSelectedIndex to the first enabled tab.
-        for (let i = 0; i != this.branchs.length; ++i) {
-          if (!this.branchs[i].disabled) {
-            this.tabSelectedIndex = i;
-            break;
-          }
-        }
+  ngOnInit(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.selectVersion());
+  }
+
+  loadBinaries(): void {
+    this.request?.unsubscribe();
+    const parent = this.package.name;
+    this.loadedName = parent;
+    this.branchs = undefined;
+    this.linkMissing = false;
+    this.linkedBinary = undefined;
+    const page = (pageToken = '') => this.binaryService.listBinaries(new ListBinariesRequest({ parent, pageToken }));
+    this.request = page().pipe(
+      expand(result => result.nextPageToken ? page(result.nextPageToken) : EMPTY),
+      reduce((all, result) => all.concat(result.binaries), [] as Binary[]),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: binaries => {
+        this.branchs = ConvertToBranchs(binaries, getCategoryId(parent));
+        this.selectVersion();
       },
-      (error) => {
-        this.notificationService.warn(`载入版本列表失败: ${error.statusMessage}`);
+      error: error => this.notificationService.warn(`载入版本列表失败: ${error.statusMessage}`),
+    });
+  }
+
+  private selectVersion(): void {
+    if (!this.branchs) return;
+    const ids = this.route.snapshot.queryParamMap.getAll('version');
+    const target = ids.length === 1 && /^[1-9]\d*$/.test(ids[0])
+      ? `${this.package.name}/binaries/${ids[0]}` : undefined;
+    this.linkedBinary = undefined;
+    this.tabSelectedIndex = Math.max(0, this.branchs.findIndex(branch => !branch.disabled));
+    if (target) {
+      for (const [index, branch] of this.branchs.entries()) {
+        this.linkedBinary = branch.binaries.find(binary => binary.name === target);
+        if (this.linkedBinary) {
+          this.tabSelectedIndex = index;
+          break;
+        }
       }
-    );
+    }
+    this.linkMissing = ids.length > 0 && !this.linkedBinary;
+    this.scrollPending = ids.length > 0;
+    if (this.scrollPending) {
+      afterNextRender(() => requestAnimationFrame(() => this.scrollToLinkedVersion()), { injector: this.injector });
+    }
+  }
+
+  // Material mounts a different tab asynchronously. Also try once its animation finishes.
+  scrollToLinkedVersion(): void {
+    if (!this.scrollPending) return;
+    const target = this.host.nativeElement.querySelector<HTMLElement>('.linked-version, .missing-version');
+    if (!target?.getClientRects().length) return;
+    this.scrollPending = false;
+    target.scrollIntoView({ block: 'center', inline: 'nearest' });
   }
 
   // Create a new binary

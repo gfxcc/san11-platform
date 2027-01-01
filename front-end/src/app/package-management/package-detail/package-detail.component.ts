@@ -1,3 +1,4 @@
+import { isPreview } from 'src/app/common/preview';
 import { reviewDescription } from '../../utils/auto_review_util';
 import {
   ChangeDetectorRef,
@@ -55,6 +56,7 @@ const DESCRIPTION_OVERFLOW_TOLERANCE_PX = 8;
   styleUrls: ['./package-detail.component.css'],
 })
 export class PackageDetailComponent implements OnInit, OnDestroy {
+  readonly preview = isPreview;
   @ViewChild('gallery') galleryElementCatched;
   @ViewChild('descriptionContainer') descriptionElement: ElementRef<HTMLElement>;
   @ViewChild('descriptionSection') descriptionSection: ElementRef<HTMLElement>;
@@ -661,7 +663,7 @@ export class PackageDetailComponent implements OnInit, OnDestroy {
   }
 
   isAuthor(): boolean {
-    return this.package?.authorId === localStorage.getItem('userId');
+    return !isPreview && this.package?.authorId === localStorage.getItem('userId');
   }
 
   getPackageUrl(): string {
@@ -676,7 +678,7 @@ export class PackageDetailComponent implements OnInit, OnDestroy {
 
     this.buildGalleryImages();
     this.configDescriptionEditor();
-    this.loadAuthor();
+    if (!isPreview) this.loadAuthor();
     this.loadTags();
     this.loadCollected();
   }

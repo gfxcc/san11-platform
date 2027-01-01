@@ -1,3 +1,4 @@
+import { isPreview } from './common/preview';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { RegisterComponent } from './account-management/register/register.component';
@@ -7,6 +8,17 @@ import { ThreadResolverService } from './shared/components/discussion/thread-det
 import { loadThreadDetail } from './shared/components/discussion/thread-detail/load-thread-detail';
 
 const routes: Routes = [
+  // A private static deployment supports catalog routes only. Keep sign-in,
+  // uploads and any routes with side effects out of this build's navigation.
+  ...(isPreview ? [{
+    matcher: segments => {
+      const path = segments.map(s => s.path).join('/');
+      return !path || /^(packs|search|categories\/[1-4](\/packages\/[1-9]\d*)?)$/.test(path)
+        ? null : { consumed: segments };
+    },
+    redirectTo: '/categories/1',
+  } as Routes[number]] : []),
+  { path: 'packs', loadComponent: () => import('./packs/packs.component').then(m => m.PacksComponent) },
   { path: '', redirectTo: '/categories/1', pathMatch: 'full' },
 
   { path: 'search', component: DashboardComponent },
@@ -63,6 +75,7 @@ const routes: Routes = [
 
 @NgModule({
   imports: [RouterModule.forRoot(routes, {
+    useHash: isPreview,
     scrollPositionRestoration: 'enabled',
     anchorScrolling: 'enabled',
   })],

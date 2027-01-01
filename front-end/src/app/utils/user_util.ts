@@ -1,7 +1,9 @@
+import { isPreview } from '../common/preview';
 import { User } from "../../proto/san11-platform.pb";
 
 
 export function isAdmin(): boolean {
+    if (isPreview) return false;
     return parseUserType(localStorage.getItem('userType')) === User.UserType.ADMIN;
 }
 
@@ -30,6 +32,7 @@ export function clearUser() {
 }
 
 export function loadUser(): User {
+    if (isPreview) return new User({ userId: "0" });
     const userId = localStorage.getItem('userId') ?? '0';
     const username = localStorage.getItem('username') ?? '';
     const userType = localStorage.getItem('userType');

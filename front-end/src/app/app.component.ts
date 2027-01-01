@@ -114,6 +114,7 @@ export class AppComponent implements AfterViewInit {
       }
 
       if (event instanceof NavigationStart) {
+        clearTimeout(this.scrollResetTimer);
         this.resetScrollAfterNavigation = event.navigationTrigger !== 'popstate';
       }
 
@@ -123,21 +124,22 @@ export class AppComponent implements AfterViewInit {
         previousPage = page;
       }
 
-      if (event instanceof NavigationEnd && this.resetScrollAfterNavigation && !this.urlHasFragment(event.urlAfterRedirects)) {
+      if (event instanceof NavigationEnd && this.resetScrollAfterNavigation && !this.hasScrollTarget(event.urlAfterRedirects)) {
         this.scheduleScrollReset();
       }
     });
   }
 
-  private urlHasFragment(url: string): boolean {
-    return this.router.parseUrl(url).fragment !== null;
+  private hasScrollTarget(url: string): boolean {
+    const tree = this.router.parseUrl(url);
+    return tree.fragment !== null || tree.queryParamMap.has('version');
   }
 
   private scheduleScrollReset(): void {
     clearTimeout(this.scrollResetTimer);
     this.scrollResetTimer = setTimeout(() => {
       requestAnimationFrame(() => this.scrollPageToTop());
-      setTimeout(() => this.scrollPageToTop(), 250);
+      this.scrollResetTimer = setTimeout(() => this.scrollPageToTop(), 250);
     }, 0);
   }
 
