@@ -113,6 +113,19 @@ class ModelUser(Subscribable, TrackLifecycle, ModelBase[pb.User]):
         setattr(ret, 'user_id', self.user_id)
         return ret
 
+    def to_public_pb(self) -> pb.User:
+        # New account fields stay private unless explicitly published here.
+        public = pb.User(
+            name=self.name, user_id=self.user_id, username=self.username,
+            image_url=self.image_url, website=self.website,
+            subscriber_count=self.subscriber_count,
+        )
+        if self.create_time:
+            public.create_time.FromDatetime(self.create_time)
+        if self.update_time:
+            public.update_time.FromDatetime(self.update_time)
+        return public
+
     def is_admin(self) -> bool:
         return self.type == pb.User.UserType.ADMIN
 
@@ -131,12 +144,8 @@ def validate_email(email: str) -> None:
         InvalidArgument: if Invalid format
         AlreadyExists: if email is already used by an accout
     '''
-    ADMIN_EMAIL = 'ycao181@gmail.com'
     if not is_email(email):
         raise InvalidArgument('无效的邮箱地址')
-    # Allow admin to reuse email for new account for testing.
-    if email == ADMIN_EMAIL:
-        return
     from repositories.resource_repository import repository_for
     if repository_for(ModelUser).list(ListOptions(parent=None, filter=f'email=\"{email}\"'))[0]:
         raise AlreadyExists("邮箱已被使用")

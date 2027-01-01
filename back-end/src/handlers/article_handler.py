@@ -3,6 +3,8 @@ import os
 from typing import Iterable, List, Tuple
 
 from app.handler_context import HandlerContext
+from core.errors.validation import require_permission
+from handlers.content_access import require_visible
 from core.models.base import (FieldMask, HandlerBase, ListOptions,
                                 merge_resource)
 from models.model_article import ModelArticle
@@ -29,6 +31,7 @@ class ArticleHandler(HandlerBase):
 
     def get(self, name: str, handler_context: HandlerContext) -> ModelArticle:
         article = self.article_repository.get(name)
+        require_visible(article, handler_context.user)
         article.view_count += 1
         self.article_repository.update(article, update_update_time=False)
         return article
@@ -44,6 +47,9 @@ class ArticleHandler(HandlerBase):
         return public_articles, next_page_token
 
     def update(self, update_article: ModelArticle, update_mask: FieldMask, handler_context: HandlerContext) -> ModelArticle:
+        require_permission(bool(update_mask.paths) and update_mask.paths <= {'subject', 'content', 'state'})
+        if update_mask.has('state'):
+            require_permission(handler_context.user.is_admin() and update_article.state in (pb.NORMAL, pb.HIDDEN))
         article: ModelArticle = merge_resource(
             self.article_repository.get(update_article.name), update_article, update_mask)
         return self.article_repository.update(

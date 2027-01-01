@@ -6,8 +6,7 @@ from typing import Optional
 
 import core.auth.iam_util as iam_util
 from core.errors.exceptions import *
-from core.errors.validation import (require_authenticated_condition,
-                                       require_permission)
+from core.errors.validation import require_permission
 from app.grpc_adapter import grpc_abort_on_exception
 from core.models.base import FieldMask, ListOptions
 from models.model_article import ModelArticle
@@ -31,6 +30,7 @@ from app.service_dependencies import San11PlatformDependencies
 from handlers.user_handler import verify_code
 from core.resources.name_util import ResourceName
 from core.resources.resource_parser import find_resource
+from core.auth.session import Session
 from core.auth.user_util import hash_password, is_email
 
 logger = logging.getLogger(os.path.basename(__file__))
@@ -159,7 +159,7 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
         )
 
     @GrpcAbortOnExcep
-    @iam_util.assert_resource_owner('comment.name', bypass="set(request.update_mask.paths) <= {'like_count'}")
+    @iam_util.assert_resource_owner('comment.name', allow_like=True)
     def UpdateComment(self, request, context):
         return self.comment_handler.update(
             ModelComment.from_pb(request.comment),
@@ -179,7 +179,7 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
             request.parent, ModelReply.from_pb(request.reply), context).to_pb()
 
     @GrpcAbortOnExcep
-    @iam_util.assert_resource_owner('reply.name', bypass="set(request.update_mask.paths) <= {'like_count'}")
+    @iam_util.assert_resource_owner('reply.name', allow_like=True)
     def UpdateReply(self, request, context):
         return self.reply_handler.update(
             ModelReply.from_pb(request.reply),
@@ -219,6 +219,8 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
     def UpdateThread(self, request, context):
         update_mask = FieldMask.from_pb(request.update_mask)
         thread = self.thread_repository.get(request.thread.name)
+        if update_mask.paths != {'pinned'}:
+            require_permission(context.user.is_admin() or thread.author_id == context.user.user_id)
         if 'pinned' in update_mask.paths:
             require_permission(
                 bool(context.user) and (
@@ -238,7 +240,7 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
         return self.thread_handler.delete(request.name, context).to_pb()
 
     @GrpcAbortOnExcep
-    # TODO: Only allow a user list notifications send to that user.
+    @iam_util.assert_login
     def ListNotifications(self, request, context):
         notifications, next_page_token = self.notification_handler.list(
             list_options=ListOptions.from_request(request),
@@ -250,8 +252,8 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
             next_page_token=next_page_token,
         )
 
-    # @iam_util.assert_resource_owner('{notification.name}.receiver_id')
     @GrpcAbortOnExcep
+    @iam_util.assert_login
     def UpdateNotification(self, request, context):
         return self.notification_handler.update(
             ModelNotification.from_pb(request.notification),
@@ -340,8 +342,7 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
                 handler_context=context,
             )
         except Excep as e:
-            logger.warning(
-                f'Failures encountered in SearchPackage, due to invalid input: {e}')
+            logger.warning('SearchPackage rejected code=%s', e.code)
             return pb.SearchPackagesResponse()
         return pb.SearchPackagesResponse(packages=[package.to_pb() for package in packages])
 
@@ -375,6 +376,7 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
             request.parent, ModelSubscription.from_pb(request.subscription), context).to_pb()
 
     @GrpcAbortOnExcep
+    @iam_util.assert_login
     def ListSubscriptioins(self, request, context):
         subs, next_page_token = self.subscription_handler.list(
             list_options=ListOptions.from_request(request),
@@ -386,13 +388,15 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
         )
 
     @GrpcAbortOnExcep
+    @iam_util.assert_login
     def UpdateSubscription(self, request, context):
         return self.subscription_handler.update(
-            ModelSubscription.from_pb(request),
+            ModelSubscription.from_pb(request.subscription),
             FieldMask.from_pb(request.update_mask),
             context).to_pb()
 
     @GrpcAbortOnExcep
+    @iam_util.assert_login
     def DeleteSubscription(self, request, context):
         return self.subscription_handler.delete(request.name,
                                                 context).to_pb()
@@ -400,12 +404,17 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
     # users
     @GrpcAbortOnExcep
     def CreateUser(self, request, context):
-        parent, user = request.parent, ModelUser.from_pb(request.user)
-        if not verify_code(user.email, request.verification_code):
+        # Registration cannot assign roles, IDs, counters, or other account fields.
+        if request.parent:
+            raise InvalidArgument('注册用户不能指定父资源')
+        user = ModelUser.from_pb(pb.User(
+            username=request.user.username, email=request.user.email, type=pb.User.REGULAR))
+        validate_password(request.password)
+        if not verify_code(user.email, request.verification_code, consume=True):
             raise Unauthenticated(message='邮箱未经验证')
         user.hashed_password = hash_password(request.password)
         created_user, session = self.user_handler.create_user(
-            parent, user, context)
+            '', user, context)
         return pb.CreateUserResponse(
             user=created_user.to_pb(),
             sid=session.sid,
@@ -413,7 +422,10 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
 
     @GrpcAbortOnExcep
     def GetUser(self, request, context):
-        return self.user_handler.get(request.name, context).to_pb()
+        user = self.user_handler.get(request.name, context)
+        if context.user is not None and context.user.name == user.name:
+            return user.to_pb()
+        return user.to_public_pb()
 
     @GrpcAbortOnExcep
     def ListUsers(self, request, context):
@@ -422,7 +434,7 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
             handler_context=context,
         )
         return pb.ListUsersResponse(
-            users=[user.to_pb() for user in users],
+            users=[user.to_public_pb() for user in users],
             next_page_token=next_page_token,
         )
 
@@ -430,10 +442,17 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
     @iam_util.assert_user('user.user_id')
     def UpdateUser(self, request, context):
         update_mask = FieldMask.from_pb(request.update_mask)
-        # `password` has to be updated via API `UpdatePassword`
-        update_mask.paths -= set('password')
-        return self.user_handler.update(ModelUser.from_pb(request.user),
-                                        update_mask, context).to_pb()
+        # The repository selects by name, not the supplied numeric user_id.
+        require_permission(request.user.name == context.user.name)
+        require_permission(bool(update_mask.paths) and
+                           update_mask.paths <= {'username', 'email', 'settings'})
+        user = ModelUser.from_pb(request.user)
+        if update_mask.has('email') and user.email != context.user.email:
+            metadata = dict(context.service_context.invocation_metadata())
+            code = metadata.get('x-san11-verification', '')
+            if not code or not verify_code(user.email, code, consume=True):
+                raise Unauthenticated('请验证新邮箱后重试')
+        return self.user_handler.update(user, update_mask, context).to_pb()
 
     @GrpcAbortOnExcep
     def SignIn(self, request, context):
@@ -451,30 +470,22 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
 
     @GrpcAbortOnExcep
     def SignOut(self, request, context):
-        # (TODO)
+        if context.session is not None:
+            context.session.revoke()
         return pb.Status(code=0, message='登出成功')
 
     @GrpcAbortOnExcep
     def UpdatePassword(self, request, context):
-        update_user = self.user_repository.get(request.name)
-        # User may update password on following scenarios
-        # 1. Update password while loged in.
-        # 2. Fetch verification_code when password is forgot.
-        if request.verification_code:
-            if not verify_code(update_user.email, request.verification_code):
-                raise Unauthenticated(message='验证码不正确')
-        else:
-            current_user = iam_util.load_user(context)
-            require_authenticated_condition(
-                current_user.user_id == update_user.user_id,
-                message='未验证的用户',
-            )
         validate_password(request.password)
-
+        update_user = self.user_repository.get(request.name)
+        # Both recovery and changing a password in settings use the email step.
+        if not verify_code(update_user.email, request.verification_code, consume=True):
+            raise Unauthenticated(message='验证码不正确或已过期')
         update_user.hashed_password = hash_password(request.password)
-        return self.user_handler.update(
-            update_user, FieldMask({'hashed_password'}),
-            context).to_pb()
+        updated = self.user_handler.update(
+            update_user, FieldMask({'hashed_password'}), context)
+        Session.revoke_other_sessions(update_user.user_id, context.session)
+        return updated.to_pb()
 
     @GrpcAbortOnExcep
     def SendVerificationCode(self, request, context):
@@ -492,7 +503,7 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
             )
             setattr(ret, 'ok', ok)
             if user:
-                getattr(ret, 'user').CopyFrom(user.to_pb())
+                getattr(ret, 'user').CopyFrom(user.to_public_pb())
         except Unauthenticated as err:
             setattr(ret, 'ok', False)
         return ret
@@ -521,6 +532,7 @@ class San11PlatformServicer(GeneratedSan11PlatformServicer):
         return self.image_handler.create_image(request, context)
 
     # general
+    @GrpcAbortOnExcep
     def GetStatistic(self, request, context):
         return self.general_handler.get_statistic(request, context)
 

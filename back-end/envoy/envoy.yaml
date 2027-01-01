@@ -12,22 +12,59 @@ static_resources:
                 route_config:
                   name: local_route
                   virtual_hosts:
-                    - name: local_service
-                      domains: ["*"]
+                    # Separate local origins by HTTP authority. Production never
+                    # needs to accept a localhost development page.
+                    - name: development
+                      domains: ["api.localhost:8091", "api.localhost:8090", "api.localhost", "api.staging.san11pk.org:8090"]
                       routes:
                         - match: { prefix: "/" }
-                          route:
+                          route: &backend
                             cluster: backend_service
                             max_grpc_timeout: 0s
                       cors:
                         allow_origin_string_match:
-                          - safe_regex:
+                          - exact: "http://localhost:4200"
+                          - exact: "http://127.0.0.1:4200"
+                          - exact: "https://localhost"
+                          - exact: "https://staging.san11pk.org"
+                        allow_methods: "POST, OPTIONS"
+                        allow_headers: &web_headers "keep-alive,user-agent,cache-control,content-type,content-transfer-encoding,custom-header-1,x-accept-content-transfer-encoding,x-accept-response-streaming,x-user-agent,x-grpc-web,grpc-timeout,sid,client,x-san11-verification"
+                        max_age: "600"
+                        expose_headers: &grpc_headers "custom-header-1,grpc-status,grpc-message"
+                    - name: web
+                      domains: ["*"]
+                      routes:
+                        - match:
+                            prefix: "/"
+                            headers:
+                              - name: origin
+                                present_match: false
+                          route: *backend
+                        - match:
+                            prefix: "/"
+                            headers:
+                              - name: origin
+                                exact_match: "https://san11pk.org"
+                          route: *backend
+                        - match:
+                            safe_regex:
                               google_re2: {}
-                              regex: ".*"
-                        allow_methods: GET, PUT, DELETE, POST, OPTIONS
-                        allow_headers: keep-alive,user-agent,cache-control,content-type,content-transfer-encoding,custom-header-1,x-accept-content-transfer-encoding,x-accept-response-streaming,x-user-agent,x-grpc-web,grpc-timeout, sid, client
-                        max_age: "1728000"
-                        expose_headers: custom-header-1,grpc-status,grpc-message
+                              regex: '/san11_platform[.]San11Platform/(ListPackages|SearchPackages|ListTags|ListBinaries)'
+                            headers:
+                              - name: origin
+                                exact_match: "https://san11pk-review.auralspice2.chatgpt.site"
+                          request_headers_to_remove: [sid, cookie, authorization, x-san11-verification]
+                          route: *backend
+                        - match: { prefix: "/" }
+                          direct_response: { status: 403 }
+                      cors:
+                        allow_origin_string_match:
+                          - exact: "https://san11pk.org"
+                          - exact: "https://san11pk-review.auralspice2.chatgpt.site"
+                        allow_methods: "POST, OPTIONS"
+                        allow_headers: *web_headers
+                        max_age: "600"
+                        expose_headers: *grpc_headers
                 http_filters:
                   - name: envoy.filters.http.grpc_web
                   - name: envoy.filters.http.cors

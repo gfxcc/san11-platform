@@ -158,15 +158,25 @@ export class San11PlatformServiceService {
     return this.severClient.createUser(request, this.getMetadata());
   }
 
-  @Cacheable({ maxCacheCount: 200 })
   getUser(request: GetUserRequest): Observable<User> {
-    // The user endpoint also returns account attributes not needed in the preview.
     if (isPreview) return of(new User({ name: request.name, username: '作者 ' + request.name.split('/').pop() }));
-    return this.severClient.getUser(request, this.getMetadata());
+    // An account response contains private preferences. Only cache requests
+    // that are anonymous, even across sign-out or account switches.
+    if (request.name === 'users/' + localStorage.getItem('userId') && localStorage.getItem('sid')) {
+      return this.severClient.getUser(request, this.getMetadata());
+    }
+    return this.getPublicUser(request);
   }
 
-  updateUser(request: UpdateUserRequest): Observable<User> {
-    return this.severClient.updateUser(request, this.getMetadata());
+  @Cacheable({ maxCacheCount: 200 })
+  private getPublicUser(request: GetUserRequest): Observable<User> {
+    return this.severClient.getUser(request, new GrpcMetadata({ client: 'web' }));
+  }
+
+  updateUser(request: UpdateUserRequest, emailCode?: string): Observable<User> {
+    const metadata = this.getMetadata();
+    if (emailCode) metadata.set('x-san11-verification', emailCode);
+    return this.severClient.updateUser(request, metadata);
   }
 
   updatePassword(request: UpdatePasswordRequest): Observable<Empty> {

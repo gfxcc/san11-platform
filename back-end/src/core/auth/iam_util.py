@@ -66,14 +66,14 @@ def assert_user(path_to_user_id: str):
     return wrap
 
 
-def assert_resource_owner(resource_name_path: str, bypass: Optional[str] = None,
+def assert_resource_owner(resource_name_path: str, *, allow_like: bool = False,
                           allow_admin: bool = True):
     '''
     (TODO): Support inherited ownership.
     Admin users only bypass this check when `allow_admin` is true.
     Args:
         resource_name_path: Path from request to resource_name.
-        bypass: bypass the assertion if the given statement is evaluated as `True`.
+        allow_like: a signed-in user may toggle a like on visible content.
     '''
     def get_owner_id(resource) -> int:
         if isinstance(resource, ModelUser):
@@ -86,10 +86,11 @@ def assert_resource_owner(resource_name_path: str, bypass: Optional[str] = None,
         @functools.wraps(func)
         def iam_wrapper(this, request, context):
             current_user = context.user
-            if not ((allow_admin and current_user and current_user.is_admin()) or
-                    (bypass and eval(bypass) == True)):
-                if current_user is None:
-                    raise Unauthenticated()
+            if current_user is None:
+                raise Unauthenticated()
+            if allow_like and set(request.update_mask.paths) == {'like_count'}:
+                return func(this, request, context)
+            if not (allow_admin and current_user.is_admin()):
                 cur = request
                 for segment in resource_name_path.split('.'):
                     cur = getattr(cur, segment)
@@ -100,7 +101,7 @@ def assert_resource_owner(resource_name_path: str, bypass: Optional[str] = None,
                         resource = find_resource(name)
                         if get_owner_id(resource) == current_user.user_id:
                             return func(this, request, context)
-                        if not isinstance(name.parent, ResourceName):
+                        if allow_like or not isinstance(name.parent, ResourceName):
                             break
                         name = name.parent
                 except NotFound:

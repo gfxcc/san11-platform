@@ -160,7 +160,6 @@ export class SigninComponent implements OnInit {
       email: this.email.value,
       verificationCode: this.verificationCode.value
     });
-    console.log(request);
     this.san11PlatformServiceService.verifyEmail(request).subscribe(
       (resp: VerifyEmailResponse) => {
         if (resp.ok) {

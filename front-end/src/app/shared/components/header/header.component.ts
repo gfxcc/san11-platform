@@ -62,7 +62,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if (signedIn()) {
       this.user = loadUser();
-      console.log(this.user);
       this.subscribeToGlobalMessages();
       this.loadNotifications();
     }

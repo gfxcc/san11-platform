@@ -88,10 +88,7 @@ class Notifier:
             return
 
         if get_env() == Env.DEV and message['to'] not in TESTING_RECEIVERS:
-            logger.debug(
-                'Skip email delivery in DEV for non-testing receiver %s',
-                message['to'],
-            )
+            logger.debug('Skip email delivery in DEV for non-testing receiver')
             return
 
         if self._service is None:
@@ -105,7 +102,7 @@ class Notifier:
             logger.debug(f"Message Id: {message['id']}")
         except Exception as error:
             if HttpError is not None and isinstance(error, HttpError):
-                logger.debug(f"An error occurred: {error}")
+                logger.warning("Gmail delivery failed: %s", type(error).__name__)
             else:
                 raise
 
@@ -155,7 +152,6 @@ def notify(sender: ModelUser, receiver: ModelUser, content: str,
            email_context: Optional[EmailContext] = None) -> None:
     '''
     '''
-    logger.debug(f'Notifying {receiver.username} on {content}')
     # 1. Send notification to the user.
     _send_notification(
         sender.user_id, receiver.user_id, content, link, image_preview
@@ -713,7 +709,7 @@ class CreationNotifier:
                     get_user_by_username(mention.username)
                 )
             except Exception as e:
-                logger.error(f'Failed to get mentioned user {mention}: {e}')
+                logger.error('Failed to get mentioned user: %s', type(e).__name__)
                 continue
             if user.user_id in notified_users:
                 continue
@@ -774,5 +770,4 @@ def notify_on_creation(resource: Union[ModelPackage, ModelBinary, ModelArticle, 
     try:
         CreationNotifier().visit(resource)  # type: ignore
     except Exception as e:
-        logging.exception(
-            f'Failed to notify on creation of {resource.name}: {e}')
+        logger.error('Failed to notify on creation: %s', type(e).__name__)

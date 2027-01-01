@@ -9,7 +9,8 @@ from core.errors.exceptions import (InvalidArgument, NotFound,
 from app.handler_context import HandlerContext
 from core.models.base import (FieldMask, HandlerBase, ListOptions,
                                 merge_resource)
-from models.model_user import ModelUser
+from handlers.content_access import require_account, require_visible
+from models.model_package import ModelPackage
 from models.plugins.subscribable import ModelSubscription, Subscribable
 from repositories.resource_repository import repository_for
 from core.resources.name_util import ResourceName
@@ -27,13 +28,16 @@ class SubscriptionHandler(HandlerBase):
 
     def create(self, parent: str, sub: ModelSubscription,
                handler_context: HandlerContext) -> ModelSubscription:
+        require_account(parent, handler_context.user)
         target = find_resource(sub.target)
+        if isinstance(target, ModelPackage):
+            require_visible(target, handler_context.user)
         if not isinstance(target, Subscribable):
             raise InvalidArgument('目标无法被订阅')
         return target.subscribe(parent)
 
     def list(self, list_options: ListOptions, handler_context: HandlerContext) -> Tuple[List[ModelSubscription], str]:
-        logger.debug(ModelSubscription.__annotations__)
+        require_account(list_options.parent, handler_context.user)
         subs, next_page_token = self.subscription_repository.list(list_options)
         return subs, next_page_token
 
@@ -41,15 +45,15 @@ class SubscriptionHandler(HandlerBase):
                update_resource: ModelSubscription,
                update_mask: FieldMask,
                handler_context: HandlerContext) -> ModelSubscription:
-        resource: ModelSubscription = merge_resource(
-            self.subscription_repository.get(update_resource.name), update_resource, update_mask)
-        return self.subscription_repository.update(
-            resource, actor_info=handler_context.authenticated_user.user_id)
+        require_account(update_resource.subscriber_name, handler_context.user)
+        # Subscription identity and target are immutable. Subscribe/unsubscribe
+        # also maintain counts and activities, which a direct edit would skip.
+        raise PermissionDenied('无法直接修改订阅，请取消后重新订阅')
 
     def delete(self, name: str, handler_context: HandlerContext) -> ModelSubscription:
+        require_account(str(ResourceName.from_str(name).parent), handler_context.user)
         sub: ModelSubscription = self.subscription_repository.get(name)
         target = find_resource(sub.target)
-        logger.debug(target)
         if not isinstance(target, Subscribable):
             raise InvalidArgument('目标无法被订阅')
         target.unsubscribe(str(ResourceName.from_str(sub.name).parent))

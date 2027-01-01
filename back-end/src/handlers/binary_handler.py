@@ -19,6 +19,8 @@ from core.resources.resource_parser import find_resource
 
 from core.errors.exceptions import InvalidArgument, ResourceExhausted, Unimplemented
 from models.model_package import ModelPackage
+from handlers.content_access import require_visible
+from core.errors.validation import require_permission
 from integrations.stats.statistic import Statistic
 from core.size_util import human_readable
 from core.time_util import get_now
@@ -77,6 +79,8 @@ class BinaryHandler(HandlerBase):
         return binary
 
     def update(self, update_binary: ModelBinary, update_mask: FieldMask, handler_context: HandlerContext) -> ModelBinary:
+        require_permission(update_mask.paths == {'description'} or
+                           (update_mask.paths == {'file'} and update_binary.file is None))
         base_binary = self.binary_repository.get(update_binary.name)
         if update_mask.has('file') and update_binary.file is None:
             base_binary.remove_resource()
@@ -88,6 +92,9 @@ class BinaryHandler(HandlerBase):
 
     def list_binaries(self, request, handler_context) -> Tuple[List[ModelBinary], str]:
         list_options = ListOptions.from_request(request)
+        if not list_options.parent:
+            raise InvalidArgument('请选择资源')
+        require_visible(self.package_repository.get(list_options.parent), handler_context.user)
         return self.binary_repository.list(list_options)
 
     def delete(self, name: str, handler_context: HandlerContext) -> ModelBinary:
@@ -97,9 +104,9 @@ class BinaryHandler(HandlerBase):
             binary, actor_info=handler_context.authenticated_user.user_id)
 
     def download_binary(self, binary: ModelBinary, handler_context) -> ModelBinary:
-        # website statistic
-        Statistic.load_today().increment_download()  # Package statistic
         package = self.package_repository.get(get_parent(binary.name))
+        require_visible(package, handler_context.user)
+        Statistic.load_today().increment_download()
         package.download_count += 1
         self.package_repository.update_fields(package, ['download_count'], update_update_time=False)
         try:

@@ -8,6 +8,9 @@ from core.models.base import (FieldMask, HandlerBase, ListOptions,
 from repositories.resource_repository import repository_for
 
 from models.model_notification import ModelNotification
+from core.errors.validation import require_permission
+from core.resources.name_util import get_parent
+from handlers.content_access import require_account
 
 logger = logging.getLogger(os.path.basename(__file__))
 
@@ -19,6 +22,7 @@ class NotificationHandler(HandlerBase):
 
     def list(self, list_options: ListOptions,
              handler_context: HandlerContext) -> Tuple[List[ModelNotification], str]:
+        require_account(list_options.parent, handler_context.user, admin_read=True)
         order_by = 'create_time desc' + \
             (f', {list_options.order_by}' if list_options.order_by else '')
         list_options.order_by = order_by
@@ -29,6 +33,8 @@ class NotificationHandler(HandlerBase):
                dest: ModelNotification,
                update_mask: FieldMask,
                handler_context) -> ModelNotification:
+        require_account(get_parent(dest.name), handler_context.user)
+        require_permission(update_mask.paths == {'unread'})
         notification: ModelNotification = merge_resource(
             self.notification_repository.get(dest.name), dest, update_mask)
         return self.notification_repository.update(

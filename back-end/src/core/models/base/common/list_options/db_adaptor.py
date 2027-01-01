@@ -114,7 +114,9 @@ class PostgresAdaptor(DbAdaptor):
                 statement += f'({gen(sub_expr)})'
             return statement
         if list_options.filter:
-            parts.append(gen(FilterExpr.from_str(list_options.filter)))
+            expression = gen(FilterExpr.from_str(list_options.filter))
+            # Keep every branch of a compound filter scoped to the same parent.
+            parts.append(f'({expression})' if list_options.parent is not None else expression)
 
         if not parts:
             return '', {}
