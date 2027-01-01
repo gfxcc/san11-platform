@@ -1,3 +1,4 @@
+import { isPreview } from 'src/app/common/preview';
 import { afterNextRender, Component, DestroyRef, ElementRef, EventEmitter, inject, Injector, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -160,7 +161,7 @@ export class VersionPanelComponent implements OnInit, OnChanges {
   }
 
   get isAuthor() {
-    return this.package.authorId === localStorage.getItem('userId');
+    return !isPreview && this.package.authorId === localStorage.getItem('userId');
   }
 
   updateDownloadProgress(event) {

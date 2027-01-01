@@ -34,7 +34,7 @@
                 <mat-icon>description</mat-icon>
                 更新日志
             </button>
-            <button *ngIf="binary.cloudDiskFile?.code" mat-stroked-button
+            <button *ngIf="!isPreview && binary.cloudDiskFile?.code" mat-stroked-button
                 class="action-button action-secondary" type="button"
                 (click)="copyCloudDiskCode(binary)">
                 <mat-icon>content_copy</mat-icon>
@@ -104,7 +104,7 @@
                         <mat-icon>{{getDownloadIcon(binary)}}</mat-icon>
                         <span>{{getDownloadLabel(binary)}}</span>
                     </button>
-                    <button *ngIf="binary.cloudDiskFile?.code" mat-stroked-button
+                    <button *ngIf="!isPreview && binary.cloudDiskFile?.code" mat-stroked-button
                         class="action-button action-secondary" type="button"
                         (click)="copyCloudDiskCode(binary)">
                         <mat-icon>content_copy</mat-icon>

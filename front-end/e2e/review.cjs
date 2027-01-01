@@ -50,6 +50,8 @@ async function picture(page,label) {
   await p.addInitScript(() => localStorage.setItem('sid','test-only-never-send'));
   await p.goto(origin);
   await expect(p.locator('a.resource-card').first()).toBeVisible({timeout:20000});
+  await p.goto(origin+'/#/search?query='+encodeURIComponent('耕地'));
+  await expect(p.locator('a.resource-card').first()).toBeVisible({timeout:20000});
   await p.goto(origin+'/#/'+historyLink);
   const row=p.locator('.linked-version');
   await expect(row).toBeVisible({timeout:20000});
@@ -104,6 +106,7 @@ async function picture(page,label) {
   await mobile.goto(origin+'/#/signin');
   await expect(mobile.locator('a.resource-card').first()).toBeVisible({timeout:20000});
   await expect(mobile.locator('.signin-button')).toHaveCount(0);
+  expect([...methods].sort()).toEqual(['ListBinaries','ListPackages','ListTags','SearchPackages']);
   expect(errors).toEqual([]);
   console.log('PASS version links, add, persistence, duplicate, order, two browsers, save, unavailable states, guest guard');
  } finally {
