@@ -1,0 +1,143 @@
+<div class="app-page" [class.app-page-narrow]="!showPicker()">
+  <header class="app-page-header">
+    @if (shared()) {
+      <div>
+        <h1>分享的 MOD 合集</h1>
+        <p>名称和版本信息来自分享者，实际可用版本请以资源页为准。</p>
+      </div>
+      <a mat-stroked-button class="action-button action-secondary" routerLink="/packs">
+        <mat-icon>folder_open</mat-icon>我的合集
+      </a>
+    } @else {
+      <div>
+        <h1>我的 MOD 合集</h1>
+        <p>合集保存在当前浏览器。分享后再修改，需重新复制链接。</p>
+      </div>
+      @if (selected()) {
+        <button type="button" mat-stroked-button class="action-button action-secondary" (click)="create()">
+          <mat-icon>add</mat-icon>新建合集
+        </button>
+      }
+    }
+  </header>
+
+  @if (selected(); as pack) {
+    <div class="workspace" [class.with-picker]="showPicker()">
+      @if (showPicker()) {
+        <nav aria-label="选择合集" class="surface-panel picker">
+          @for (entry of service.packs(); track entry.id) {
+            <a routerLink="/packs" [queryParams]="{ id: entry.id }"
+               [attr.aria-current]="entry.id === pack.id ? 'page' : null">
+              <mat-icon>{{ entry.id === pack.id ? 'folder_open' : 'folder' }}</mat-icon>
+              <bdi>{{ entry.title }}</bdi>
+              <span>{{ entry.items.length }}</span>
+            </a>
+          }
+        </nav>
+        <label class="mobile-picker">
+          切换合集
+          <select #picker (change)="select(picker.value)">
+            @for (entry of service.packs(); track entry.id) {
+              <option [value]="entry.id" [selected]="entry.id === pack.id">{{ entry.title }} ({{ entry.items.length }})</option>
+            }
+          </select>
+        </label>
+      }
+
+      <section class="app-list-panel">
+        <div class="app-section-header">
+          <div class="heading">
+            <app-panel-heading [heading]="pack.title" />
+            <span class="app-count-pill">{{ pack.items.length }} 项资源</span>
+          </div>
+          <div class="actions">
+            @if (shared()) {
+              <button type="button" mat-flat-button color="primary" class="action-button" (click)="save(pack)">
+                <mat-icon>bookmark_add</mat-icon>收藏到我的合集
+              </button>
+            } @else {
+              @if (pack.items.length) {
+                <button type="button" mat-flat-button color="primary" class="action-button" (click)="service.share(pack)">
+                  <mat-icon>link</mat-icon>复制分享链接
+                </button>
+              }
+              <button type="button" mat-icon-button aria-label="合集操作" [matMenuTriggerFor]="packMenu">
+                <mat-icon>more_horiz</mat-icon>
+              </button>
+              <mat-menu #packMenu="matMenu" xPosition="before">
+                <button mat-menu-item (click)="service.edit(pack)"><mat-icon>edit</mat-icon>编辑合集</button>
+                <button mat-menu-item class="action-danger" (click)="service.delete(pack)">
+                  <mat-icon>delete_outline</mat-icon>删除合集
+                </button>
+              </mat-menu>
+            }
+          </div>
+        </div>
+        @if (pack.description) {
+          <p class="description" dir="auto">{{ pack.description }}</p>
+        }
+
+        @if (pack.items.length) {
+          <ol aria-label="合集资源">
+            @for (item of pack.items; track item.packageName + '/' + item.binaryId) {
+              <li>
+                <a class="resource" [routerLink]="['/' + item.packageName]" [queryParams]="{ version: item.binaryId }">
+                  <span class="order" aria-hidden="true">{{ $index + 1 }}</span>
+                  <div>
+                    <bdi class="title">{{ item.title }}</bdi>
+                    <div class="metadata">
+                      <span>{{ category(item) }}</span>
+                      @if (item.branch) { <bdi>{{ item.branch }}</bdi> }
+                      <bdi class="version">{{ item.version }}</bdi>
+                    </div>
+                  </div>
+                  <span class="open"><span>查看版本</span><mat-icon>chevron_right</mat-icon></span>
+                </a>
+                @if (!shared()) {
+                  <button type="button" mat-icon-button [attr.aria-label]="'管理 ' + item.title" [matMenuTriggerFor]="itemMenu">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #itemMenu="matMenu" xPosition="before">
+                    <button mat-menu-item [disabled]="$first" (click)="service.move(pack, item, -1)">
+                      <mat-icon>arrow_upward</mat-icon>上移
+                    </button>
+                    <button mat-menu-item [disabled]="$last" (click)="service.move(pack, item, 1)">
+                      <mat-icon>arrow_downward</mat-icon>下移
+                    </button>
+                    <button mat-menu-item class="action-danger" (click)="service.remove(pack, item)">
+                      <mat-icon>remove_circle_outline</mat-icon>移出合集
+                    </button>
+                  </mat-menu>
+                }
+              </li>
+            }
+          </ol>
+          @if (!shared()) {
+            <a class="browse" routerLink="/categories/1"><mat-icon>add</mat-icon>去资源库添加版本</a>
+          }
+        } @else {
+          <div class="app-empty-state">
+            <mat-icon>playlist_add</mat-icon>
+            <h3>还没有资源</h3>
+            <p>进入资源详情，在要使用的版本旁点击「加入合集」。</p>
+            <a mat-flat-button class="action-button" color="primary" routerLink="/categories/1">浏览资源库</a>
+          </div>
+        }
+      </section>
+    </div>
+  } @else if (shared()) {
+    <section class="app-empty-state" role="alert">
+      <mat-icon>link_off</mat-icon>
+      <h2>无法打开这个合集</h2>
+      <p>链接可能不完整，请让分享者重新复制完整链接。</p>
+      <a mat-stroked-button class="action-button action-secondary" routerLink="/categories/1">浏览资源库</a>
+    </section>
+  } @else {
+    <section class="app-empty-state">
+      <mat-icon>create_new_folder</mat-icon>
+      <h2>创建你的第一个合集</h2>
+      <p>把搭配使用的 MOD、插件和工具放在一起，保存各自的版本和安装顺序。</p>
+      <button type="button" class="action-button" mat-flat-button color="primary" (click)="create()">新建合集</button>
+    </section>
+  }
+</div>

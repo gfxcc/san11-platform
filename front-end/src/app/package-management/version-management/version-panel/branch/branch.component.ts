@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from "@angular/core";
+import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatTableDataSource } from "@angular/material/table";
+import { PackService } from 'src/app/packs/pack.service';
+import { isPreview } from 'src/app/common/preview';
+import { copyShareLink, versionLink } from 'src/app/utils/version-link';
 import { saveAs } from 'file-saver';
 import { TextDialogComponent } from "src/app/common/components/text-dialog/text-dialog.component";
 import { NotificationService } from "src/app/common/notification.service";
@@ -22,18 +23,23 @@ export interface Branch {
     templateUrl: './branch.html',
     styleUrls: ['./branch.css']
 })
-export class BranchComponent {
+export class BranchComponent implements OnChanges {
     @Input() package: Package;
     @Input() branch: Branch;
+    @Input() linkedBinary?: Binary;
     @Input() editorPermission: boolean;
     @Input() descriptionEditable: boolean;
     @Output() updateDownloadProgress = new EventEmitter();
     @Output() downloadEvent = new EventEmitter<Binary>();
     @Output() reload = new EventEmitter();
-    @ViewChild(MatPaginator) paginator: MatPaginator;
+    readonly packService = inject(PackService);
+    readonly isPreview = isPreview;
+    readonly pageSize = 5;
+    pageIndex = 0;
+    historicalBinaries: Binary[] = [];
+    visibleBinaries: Binary[] = [];
 
     displayedColumns: string[] = ['version', 'createTime', 'size', 'downloadCount', 'actions'];
-    dataSource: MatTableDataSource<Binary>;
 
     startTime: any;
     endTime: any;
@@ -54,12 +60,27 @@ export class BranchComponent {
     ) {
     }
 
-    ngOnInit(): void {
-        this.dataSource = new MatTableDataSource(this.historicalBinaries);
+    ngOnChanges(changes: SimpleChanges): void {
+        if (!changes.branch && !changes.linkedBinary) return;
+        this.historicalBinaries = this.branch.binaries.slice(1);
+        const index = this.historicalBinaries.indexOf(this.linkedBinary);
+        this.showPage(index < 0 ? 0 : Math.floor(index / this.pageSize));
     }
 
-    ngAfterViewInit() {
-        this.dataSource.paginator = this.paginator;
+    showPage(index: number): void {
+        this.pageIndex = index;
+        const start = index * this.pageSize;
+        this.visibleBinaries = this.historicalBinaries.slice(start, start + this.pageSize);
+    }
+
+    async copyVersionLink(binary: Binary): Promise<void> {
+        try {
+            if (await copyShareLink(versionLink(this.package.name, binary.name))) {
+                this.notificationService.success('已复制 ' + this.getVersionStr(binary) + ' 的版本链接');
+            }
+        } catch {
+            this.notificationService.warn('无法复制版本链接，请刷新后重试');
+        }
     }
 
     getVersionStr(binary: Binary): string {
@@ -70,28 +91,21 @@ export class BranchComponent {
         return this.branch?.binaries?.[0];
     }
 
-    get historicalBinaries(): Binary[] {
-        return this.branch?.binaries?.slice(1) || [];
-    }
-
     get hasHistory(): boolean {
         return this.historicalBinaries.length > 0;
     }
 
     getDownloadLabel(binary: Binary): string {
-        if (binary?.file) {
-            return '下载推荐版本';
-        }
-        if (binary?.cloudDiskFile) {
-            return '打开网盘下载';
-        }
-        if (binary?.downloadMethod) {
-            return '查看下载方式';
-        }
+        const recommended = binary === this.recommendedBinary;
+        if (this.isPreview) return recommended ? '测试站不下载' : '仅预览';
+        if (binary.file) return recommended ? '下载推荐版本' : '下载';
+        if (binary.cloudDiskFile) return recommended ? '打开网盘下载' : '网盘下载';
+        if (binary.downloadMethod) return recommended ? '查看下载方式' : '下载方式';
         return '查看版本';
     }
 
     getDownloadIcon(binary: Binary): string {
+        if (this.isPreview) return 'visibility';
         if (binary?.cloudDiskFile) {
             return 'cloud_download';
         }
@@ -137,6 +151,7 @@ export class BranchComponent {
     }
 
     onDownload(binary: Binary) {
+        if (this.isPreview) return;
         this.san11pkService.downloadBinary(new DownloadBinaryRequest({
             name: binary.name
         })).subscribe({

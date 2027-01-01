@@ -74,6 +74,14 @@
                                 }
                             ]
                         },
+                        "review": {
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environments/environment.ts",
+                                    "with": "src/environments/environment.review.ts"
+                                }
+                            ]
+                        },
                         "staging": {
                             "fileReplacements": [
                                 {

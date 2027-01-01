@@ -111,7 +111,7 @@
                         </button>
                     </div>
                     <div class="description-layout">
-                        <app-user-info-with-sub-button class="user-info-with-sub-button" [user]="this.author">
+                        <app-user-info-with-sub-button *ngIf="!preview" class="user-info-with-sub-button" [user]="this.author">
                         </app-user-info-with-sub-button>
 
                         <div class="package-description-section"
@@ -158,7 +158,7 @@
                     </app-version-panel>
                 </section>
 
-                <section #discussionSection class="discussion-panel" id="discussion">
+                <section *ngIf="!preview" #discussionSection class="discussion-panel" id="discussion">
                     <app-discussion [parent]="this.package.name" class="discussion-section"></app-discussion>
                 </section>
             </main>
@@ -238,13 +238,13 @@
                             查看版本
                         </button>
 
-                        <button mat-stroked-button class="action-button action-secondary collect-action" (click)="onToggleCollect()">
+                        <button *ngIf="!preview" mat-stroked-button class="action-button action-secondary collect-action" (click)="onToggleCollect()">
                             <mat-icon>{{isCollected ? 'playlist_remove' : 'playlist_add'}}</mat-icon>
                             {{collectButtonText}}
                         </button>
                     </div>
 
-                    <div class="top-level-buttons app-action-row">
+                    <div *ngIf="!preview" class="top-level-buttons app-action-row">
                         <app-feedback-card [target]="this.package.name" [likeCount]="this.package.likeCount"
                             [dislikeCount]="this.package.dislikeCount"></app-feedback-card>
 

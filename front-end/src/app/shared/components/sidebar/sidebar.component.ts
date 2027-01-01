@@ -1,3 +1,4 @@
+import { isPreview } from 'src/app/common/preview';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { NavigationEnd, Router } from '@angular/router';
@@ -19,18 +20,20 @@ import { SidenavService } from './sidenav.service';
   styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent implements OnInit {
+  readonly preview = isPreview;
   @ViewChild('categoryNav') categoryNav;
 
   categories = GlobalConstants.categories;
 
   personalModules = [
+    { value: '25', text: 'MOD 合集', link: ['/packs'], icon: 'playlist_add_check' },
     // { value: '21', text: '主页', link: ['/home'], icon: 'home' },
     // { value: '22', text: '订阅', link: ['/subscriptions'], icon: 'subscriptions' },
     { value: '23', text: '收藏', link: ['/collections'], icon: 'collections_bookmark' },
     { value: '24', text: '我的足迹', link: ['/history'], icon: 'history' },
-  ]
+  ].filter(item => !isPreview || item.value === '25');
 
-  webModules = [
+  webModules = isPreview ? [] : [
     { value: '11', text: '讨论区', link: ['/discussion'], icon: 'forum' },
     { value: '12', text: '专栏文章', link: ['/articles'], icon: 'sticky_note_2' },
   ]
@@ -43,8 +46,8 @@ export class SidebarComponent implements OnInit {
 
   selectedCategory = undefined;
   pendingReviewCount = 0;
-  showDevEnvironmentBadge = !environment.production;
-  devEnvironmentLabel = `DEV · ${environment.domain}`;
+  showDevEnvironmentBadge = isPreview || !environment.production;
+  devEnvironmentLabel = isPreview ? '内部测试 · 正式资源只读' : `DEV · ${environment.domain}`;
   private categoryRouteActive = false;
 
   constructor(
@@ -61,7 +64,14 @@ export class SidebarComponent implements OnInit {
   liveVersion = '';
 
   ngOnInit(): void {
-    if (location.origin === 'https://san11pk.org') {
+    if (isPreview) {
+      fetch('/review.json', { cache: 'no-store', credentials: 'same-origin' })
+        .then(response => response.json())
+        .then(info => {
+          if (/^[a-f0-9]{40}$/.test(info.sha)) this.devEnvironmentLabel = '只读内测 · ' + info.sha.slice(0, 8);
+        })
+        .catch(() => {});
+    } else if (location.origin === 'https://san11pk.org') {
       fetch('/version.json', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
         .then(response => response.json())
         .then(info => {
@@ -213,7 +223,7 @@ export class SidebarComponent implements OnInit {
   }
 
   private syncSelectionFromUrl() {
-    const url = this.router.url.split('?')[0];
+    const url = this.router.url.split(/[?#]/)[0];
     const categoryMatch = url.match(/^\/categories\/([^/]+)/);
 
     if (categoryMatch) {
@@ -222,7 +232,7 @@ export class SidebarComponent implements OnInit {
       return;
     }
 
-    const activeWebModule = this.webModules.find(module => module.link[0] === url);
+    const activeWebModule = [...this.webModules, ...this.personalModules].find(module => module.link[0] === url);
     if (activeWebModule) {
       this.selectedCategory = activeWebModule.value;
       this.categoryRouteActive = false;

@@ -1,9 +1,11 @@
 <div class="branch-panel" *ngIf="branch.binaries.length > 0; else emptyBranch">
-    <section class="recommended-version" *ngIf="recommendedBinary as binary">
+    <section class="recommended-version" *ngIf="recommendedBinary as binary"
+        [class.linked-version]="binary === linkedBinary">
         <div class="recommended-version-copy">
             <span class="recommended-kicker">
                 <mat-icon>verified</mat-icon>
                 推荐版本
+                <span class="shared-badge" *ngIf="binary === linkedBinary">分享的版本</span>
             </span>
             <h3>{{this.getVersionStr(binary)}}</h3>
             <div class="recommended-meta">
@@ -22,7 +24,7 @@
             </div>
         </div>
         <div class="recommended-actions">
-            <button mat-flat-button color="primary" (click)="onDownload(binary)"
+            <button mat-flat-button color="primary" (click)="onDownload(binary)" [disabled]="isPreview"
                 class="action-button action-primary recommended-download">
                 <mat-icon>{{getDownloadIcon(binary)}}</mat-icon>
                 <span>{{getDownloadLabel(binary)}}</span>
@@ -38,6 +40,14 @@
                 <mat-icon>content_copy</mat-icon>
                 复制密码
             </button>
+            <div class="version-links">
+                <button mat-button type="button" (click)="packService.add(package, binary)">
+                    <mat-icon>playlist_add</mat-icon>加入合集
+                </button>
+                <button mat-button type="button" (click)="copyVersionLink(binary)">
+                    <mat-icon>link</mat-icon>复制版本链接
+                </button>
+            </div>
         </div>
     </section>
 
@@ -46,7 +56,7 @@
         <span>{{historicalBinaries.length}} 个版本</span>
     </div>
 
-    <table *ngIf="hasHistory" mat-table [dataSource]="dataSource" class="version-table app-data-table">
+    <table *ngIf="hasHistory" mat-table [dataSource]="visibleBinaries" class="version-table app-data-table">
         <ng-container matColumnDef="version">
             <th mat-header-cell *matHeaderCellDef> 版本 </th>
             <td mat-cell *matCellDef="let binary" class="version-column-cell">
@@ -54,6 +64,7 @@
                     <mat-icon>description</mat-icon>
                     <span>{{this.getVersionStr(binary)}}</span>
                 </button>
+                <span class="shared-badge" *ngIf="binary === linkedBinary">分享的版本</span>
             </td>
         </ng-container>
 
@@ -79,22 +90,19 @@
 
             <td mat-cell *matCellDef="let binary" class="actions-cell">
                 <div class="action-cluster app-row-actions">
-                    <button *ngIf="binary.file" mat-flat-button color="primary" (click)="onDownload(binary)"
-                        class="action-button action-primary download-action">
-                        <mat-icon>download</mat-icon>
-                        <span>下载</span>
+                    <button mat-icon-button type="button" aria-label="加入合集" matTooltip="加入合集"
+                        (click)="packService.add(package, binary)">
+                        <mat-icon>playlist_add</mat-icon>
                     </button>
-
-                    <button *ngIf="binary.downloadMethod" mat-flat-button color="primary" (click)="onDownload(binary)"
-                        class="action-button action-primary download-action">
-                        <mat-icon>info</mat-icon>
-                        <span>下载方式</span>
+                    <button mat-icon-button type="button" aria-label="复制版本链接" matTooltip="复制版本链接"
+                        (click)="copyVersionLink(binary)">
+                        <mat-icon>link</mat-icon>
                     </button>
-
-                    <button *ngIf="binary.cloudDiskFile" mat-flat-button color="primary" (click)="onDownload(binary)"
+                    <button *ngIf="binary.file || binary.downloadMethod || binary.cloudDiskFile"
+                        mat-flat-button color="primary" (click)="onDownload(binary)" [disabled]="isPreview"
                         class="action-button action-primary download-action">
-                        <mat-icon>cloud_download</mat-icon>
-                        <span>网盘下载</span>
+                        <mat-icon>{{getDownloadIcon(binary)}}</mat-icon>
+                        <span>{{getDownloadLabel(binary)}}</span>
                     </button>
                     <button *ngIf="binary.cloudDiskFile?.code" mat-stroked-button
                         class="action-button action-secondary" type="button"
@@ -124,9 +132,12 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            [class.linked-version]="row === linkedBinary"></tr>
     </table>
-    <mat-paginator *ngIf="hasHistory" [pageSize]="5" [hidePageSize]="true"></mat-paginator>
+    <mat-paginator *ngIf="hasHistory" [length]="historicalBinaries.length" [pageSize]="pageSize"
+        [pageIndex]="pageIndex" (page)="showPage($event.pageIndex)" [hidePageSize]="true"
+        aria-label="历史版本分页"></mat-paginator>
 </div>
 
 <ng-template #emptyBranch>

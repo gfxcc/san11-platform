@@ -76,3 +76,18 @@
         margin: 0;
     }
 }
+
+.missing-version {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px var(--ui-gutter);
+    color: #884309;
+    background: #fff7e6;
+    font-size: var(--type-body);
+    line-height: 1.55;
+}
+
+.missing-version mat-icon {
+    flex: none;
+}

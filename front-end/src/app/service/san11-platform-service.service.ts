@@ -1,7 +1,8 @@
+import { isPreview } from '../common/preview';
 import { SiteSettings, GetSiteSettingsRequest, UpdateSiteSettingsRequest } from '../../proto/san11-platform.pb';
 import { Injectable } from '@angular/core';
 import { GrpcMetadata } from '@ngx-grpc/common';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, of } from 'rxjs';
 import { Cacheable } from 'ts-cacheable';
 import * as pb from '../../proto/san11-platform.pb';
 import { AdminMessage, Article, Binary, Comment, CreateArticleRequest, CreateBinaryRequest, CreateCommentRequest, CreateImageRequest, CreatePackageRequest, CreateReplyRequest, CreateSubscriptionRequest, CreateTagRequest, CreateThreadRequest, CreateUserRequest, CreateUserResponse, DeleteArticleRequest, DeleteBinaryRequest, DeleteCommentRequest, DeletePackageRequest, DeleteReplyRequest, DeleteTagRequest, DeleteThreadRequest, DownloadBinaryRequest, Empty, GetAdminMessageRequest, GetArticleRequest, GetPackageRequest, GetStatisticRequest, GetThreadRequest, GetUserRequest, ListActivitiesRequest, ListActivitiesResponse, ListArticlesRequest, ListArticlesResponse, ListCommentsRequest, ListCommentsResponse, ListNotificationsRequest, ListNotificationsResponse, ListPackagesRequest, ListPackagesResponse, ListTagsRequest, ListTagsResponse, ListThreadsRequest, ListThreadsResponse, ListUsersRequest, ListUsersResponse, Notification, Package, Reply, SearchPackagesRequest, SearchPackagesResponse, SendVerificationCodeRequest, SignInRequest, SignInResponse, SignOutRequest, Statistic, Status, Tag, Thread, UpdateArticleRequest, UpdateBinaryRequest, UpdateCommentRequest, UpdateNotificationRequest, UpdatePackageRequest, UpdatePasswordRequest, UpdateReplyRequest, UpdateThreadRequest, UpdateUserRequest, Url, User, ValidateNewUserRequest, VerifyEmailRequest, VerifyEmailResponse } from '../../proto/san11-platform.pb';
@@ -159,6 +160,8 @@ export class San11PlatformServiceService {
 
   @Cacheable({ maxCacheCount: 200 })
   getUser(request: GetUserRequest): Observable<User> {
+    // The user endpoint also returns account attributes not needed in the preview.
+    if (isPreview) return of(new User({ name: request.name, username: '作者 ' + request.name.split('/').pop() }));
     return this.severClient.getUser(request, this.getMetadata());
   }
 
