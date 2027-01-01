@@ -1,0 +1,36 @@
+:host {display:block;min-width:0;margin-bottom:16px}
+article {border:1px solid var(--border-color,#dce3ef);border-radius:16px;background:var(--surface-card,#fff);padding:18px;font-size:14px;font-variant-numeric:tabular-nums}
+header,.line,.metrics {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h3 {font-size:17px;margin:0}
+.status,.alert,.flag {font-size:12px;border-radius:12px;padding:4px 9px;color:#086657;background:#e5f6ef}
+.alert,.flag {color:#904708;background:#fff1d5}
+.columns {display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:18px 0}
+section {min-width:0}
+section+section {border-left:1px solid var(--border-color,#dce3ef);padding-left:24px}
+.metrics,.line,label,p,.legend span {color:var(--text-muted,#55647a);font-size:13px}
+strong,b {color:var(--text-color,#192b49)}
+strong {display:block;font-size:clamp(22px,2.2vw,30px);line-height:1.4}
+small {font-size:14px}
+label {display:block;margin-top:12px}
+input {width:78px;color:inherit;background:transparent;border:1px solid #aabbd7;border-radius:8px;padding:6px;margin:0 4px}
+.bar {height:11px;display:flex;gap:0;margin:13px 0;border-radius:5px;overflow:hidden}
+i,.legend div {--tone:#4166d7}
+i:nth-child(2),.legend div:nth-child(2) {--tone:#0c9487}
+i:last-child,.legend div:last-child {--tone:#9cabca}
+i {background:var(--tone)}
+.legend {display:flex;flex-wrap:wrap;gap:10px 22px}
+.legend span:before {content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--tone)}
+.legend b {display:block;margin:5px 0 0 13px;font-size:16px}
+p {margin:8px 0 0;line-height:1.65}
+details {margin-top:14px;border-top:1px solid var(--border-color,#dce3ef);padding-top:12px}
+summary {cursor:pointer;color:var(--primary-strong,#204ac4);font-weight:600}
+.scroll {max-width:100%;overflow:auto;margin-top:10px}
+table {width:100%;text-align:right;white-space:nowrap;font-size:13px;border-collapse:collapse}
+th,td {padding:8px;border-bottom:1px solid var(--border-color,#dce3ef)}
+th:first-child,td:first-child {text-align:left}
+@media(max-width:900px){
+  .columns {grid-template-columns:1fr;gap:16px}
+  section+section {border:0;border-top:1px solid var(--border-color,#dce3ef);padding:14px 0 0}
+  article {padding:14px}
+  .legend {gap:10px}
+}

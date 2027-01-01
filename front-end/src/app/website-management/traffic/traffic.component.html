@@ -8,6 +8,7 @@
   </header>
   <p *ngIf="error" role="alert">{{error}}</p>
   <ng-container *ngIf="report as r">
+    <app-downloads [rows]="r.downloads" [today]="r.today"></app-downloads>
     <p class="empty" *ngIf="!r.days.length">尚未收到浏览数据。开始采集后，这里会显示每日访问趋势。</p>
     <ng-container *ngIf="r.days.length">
       <div class="metrics">

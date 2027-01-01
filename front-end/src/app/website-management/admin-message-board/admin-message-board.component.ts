@@ -164,6 +164,7 @@ export class AdminMessageBoardComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('panel') === 'traffic') this.activePanel = 'traffic';
     this.uiStyle = this.currentUiStyle();
     this.route.parent.params.subscribe(params => {
       this.userId = params.userId;

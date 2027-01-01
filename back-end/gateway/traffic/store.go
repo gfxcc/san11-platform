@@ -111,6 +111,7 @@ type daily struct {
 	Visitors int    `json:"visitors"`
 }
 type report struct {
+	Downloads []downloadDay `json:"downloads"`
 	Today    string                    `json:"today"`
 	Days     []daily                   `json:"days"`
 	Visitors int                       `json:"visitors"`

@@ -33,7 +33,9 @@ func run() error {
 
 	// Register gRPC server endpoint
 	// Note: Make sure the gRPC server is running properly and accessible
-	mux := runtime.NewServeMux()
+	mux := runtime.NewServeMux(runtime.WithMetadata(func(context.Context, *http.Request) metadata.MD {
+		return metadata.Pairs("x-san11-transport", "gateway")
+	}))
 	opts := []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}
 	err := gw.RegisterSan11PlatformHandlerFromEndpoint(ctx, mux, *grpcServerEndpoint, opts)
 	if err != nil {

@@ -117,3 +117,27 @@ test('traffic report distinguishes a partial sample, a complete period and denie
   await expect(panel.getByRole('alert')).toContainText('管理员');
   await expect(panel).not.toContainText('人均浏览页数');
 });
+
+test('admin download estimates include Gateway links and recalculate without horizontal page overflow', async ({ page }) => {
+  await signIn(page);
+  const day = '2026-12-29';
+  await page.route('**/_traffic/report', route => route.fulfill({json: {
+    today: day, days: [], totals: {devices: {}, countries: {}, pages: {}},
+    visitors: 0, views: 0, completeViews: null,
+    downloads: [{day, web: 123, gateway: 456, other: 2, bytes: 12 * 1024 ** 3,
+      external: 5, unknown: 1, estimated: 9, alert: true}]
+  }}));
+  await page.goto('/admin-message-board?panel=traffic');
+  const panel = page.locator('app-downloads');
+  await expect(panel).toContainText('今日流量已触发提醒');
+  await expect(panel).toContainText('581 次');
+  await expect(panel).toContainText('$1.44');
+  await panel.getByRole('spinbutton').fill('0.2');
+  await expect(panel).toContainText('$2.40');
+  await panel.locator('summary').click();
+  await expect(panel.getByRole('cell', {name: '456'})).toBeVisible();
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({width, height: 844});
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
