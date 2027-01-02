@@ -38,7 +38,8 @@ services:
     environment:
       DOMAIN: san11.test
       NO_PROXY: "*"
-    ports: ["127.0.0.1::443", "127.0.0.1::8090"]
+    ports: ["127.0.0.1::443", "127.0.0.1::8090", "127.0.0.1::8081"]
+    volumes: ["../certs:/test-certs:ro"]
   db:
     image: busybox:1.37
     command: sleep 1800
@@ -67,8 +68,21 @@ services:
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY site /srv
 ''')
+    # Load a single SAN certificate synchronously across every reload. Local
+    # issuance during the test can race a handshake. Keep verification on and
+    # keep the private key outside the checkout, archive and build context.
+    certs = Path('../certs').resolve()
+    certs.mkdir(mode=0o700)
+    run('openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+        '-subj', '/CN=san11.test', '-addext', 'subjectAltName=DNS:san11.test,DNS:api.san11.test',
+        '-keyout', certs/'tls.key', '-out', certs/'tls.crt')
+    os.environ['CURL_CA_BUNDLE'] = str(certs/'tls.crt')
     caddy = (REPO / 'front-end/Caddyfile').read_text()
-    write('front-end/Caddyfile', caddy.replace('{\n', '{\n    local_certs\n', 1))
+    for host in ('{$DOMAIN}', 'api.{$DOMAIN}', 'api.{$DOMAIN}:8090'):
+        block = '\n' + host + ' {\n'
+        assert caddy.count(block) == 1
+        caddy = caddy.replace(block, block + '    tls /test-certs/tls.crt /test-certs/tls.key\n')
+    write('front-end/Caddyfile', caddy)
     write('back-end/Dockerfile', 'FROM busybox:1.37\n')
     write('back-end/gateway/Dockerfile', '''FROM busybox:1.37
 COPY curl /bin/curl
@@ -98,11 +112,8 @@ esac
     deploy.EDGE = deploy.service(BASE, 'front-end')
     deploy.DB = deploy.service(BASE, 'db')
     os.environ['CREDENTIALS_DIR'] = str(Path('../credentials').resolve())
-    os.environ['CURL_CA_BUNDLE'] = str(deploy.STATE / 'root.crt')
-    deploy.retry(lambda: run('docker', 'cp', deploy.EDGE + ':/data/caddy/pki/authorities/local/root.crt',
-                             os.environ['CURL_CA_BUNDLE']))
     port = output(*BASE, 'port', 'front-end', '443').split(':')[-1]
-    return port, output(*BASE, 'port', 'front-end', '8090').split(':')[-1]
+    return [port] + [output(*BASE, 'port', 'front-end', p).split(':')[-1] for p in ('8090', '8081')]
 
 
 def version(web, api=None):
@@ -126,6 +137,10 @@ def get(host, path):
 def check(web, api):
     assert f'>{web}</app-root>' in get(DOMAIN, '/')
     assert json.loads(get('api.' + DOMAIN, '/v1/healthz'))['version'] == api
+    legacy = output('curl', '--noproxy', '*', '--max-time', '5', '-fsS',
+                    '--connect-to', f'::127.0.0.1:{LEGACY_PORT}',
+                    'http://' + DOMAIN + ':8081/v1/healthz')
+    assert json.loads(legacy)['version'] == api
 
 
 def check_version(sha, status='verified'):
@@ -178,7 +193,7 @@ def exercise():
     # The fixture uses random loopback ports and the disposable local CA.
     real_run = deploy.run
     def local_port(*args, **kwargs):
-        if args[0] == 'curl':
+        if args[0] == 'curl' and '--connect-to' not in args:
             port = RPC_PORT if args[-1].endswith('ListTags') else PORT
             args = ('curl', '--connect-to', f'::127.0.0.1:{port}', *args[1:])
         return real_run(*args, **kwargs)
@@ -264,7 +279,7 @@ if __name__ == '__main__':
         Path('test').mkdir()
         os.chdir('test')
         try:
-            PORT, RPC_PORT = fixture()
+            PORT, RPC_PORT, LEGACY_PORT = fixture()
             exercise()
         finally:
             stop.set()
