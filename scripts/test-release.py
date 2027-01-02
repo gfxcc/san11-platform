@@ -1,4 +1,4 @@
-"""Isolated Docker exercise: real Caddy reloads + disposable app and DB stand-ins."""
+"""Isolated Docker exercise: real Caddy routing + disposable app and DB stand-ins."""
 import json
 import os
 from pathlib import Path
@@ -178,6 +178,23 @@ def default_routes(container):
     return [line.split()[2] for line in lines if line.split()[1] == '00000000']
 
 
+def stress_switch(previous, candidate):
+    # Keep both slots online while the independent monitor opens fresh TLS
+    # connections. Inspect both versions explicitly, including port 8081.
+    old = json.loads((deploy.STATE / 'pending.json').read_text())['current']
+    new = deploy.edge('readlink', '/etc/caddy/current', capture=True).decode().strip()
+    assert old != new
+    for _ in range(10):
+        deploy.select_release(old)
+        check(*previous)
+        deploy.select_release(new)
+        check(*candidate)
+
+
+def unexpected_reload(config):
+    raise AssertionError('Routine release attempted to reload Caddy')
+
+
 def exercise():
     deploy.retry(lambda: check('one', 'initial'))
     original = deploy.service(BASE, 'back-end')
@@ -212,7 +229,12 @@ def exercise():
     run('git', 'commit', '-qm', 'schema change')
     migration = output('git', 'rev-parse', 'HEAD')
     run('git', 'switch', '-q', 'main')
-    deploy.deploy(web)
+    with patch.object(deploy, 'reload_edge', wraps=deploy.reload_edge) as initial:
+        deploy.deploy(web)
+        assert initial.call_count == 1
+    # After installation, even a rollback and immediate slot reuse must
+    # preserve the original HTTPS listeners.
+    deploy.reload_edge = unexpected_reload
     check_version(web, 'verifying')
     check('two', 'initial')
     assert get(DOMAIN, '/main-one.js') == 'one'
@@ -238,6 +260,7 @@ def exercise():
     deploy.finish(new, True)
     check('three', 'next')
     deploy.deploy(fourth)
+    stress_switch(('three', 'next'), ('four', 'last'))
     deploy.finish(fourth, True)
     check_version(fourth)
     check('four', 'last')
@@ -264,6 +287,8 @@ def exercise():
     assert deploy.service(BASE, 'db') == deploy.DB
     stop.set()
     monitor_thread.join()
+    if errors:
+        run('docker', 'logs', '--tail', '30', deploy.EDGE)
     assert not errors, errors[:3]
     assert len(probes) > 5
     print(f'PASS: {len(probes)} homepage/REST/gRPC-Web probe rounds, zero failures',flush=True)
