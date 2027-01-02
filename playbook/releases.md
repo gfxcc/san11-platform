@@ -31,30 +31,42 @@ to compare the expected SHA and homepage digest against the live site.
    Only internal bridge networks can be attached to Caddy, PostgreSQL and
    the legacy Envoy. Their original default routes stay in place. The API and
    worker also join an outbound network per slot for cloud services.
-4. Caddy gracefully reloads the routing file. The VM checks the homepage
+4. The VM stages the web root link, upstream marker and version manifest
+   together, then atomically renames a link at `/etc/caddy/current`.
+   Caddy selects a fixed Compose upstream per request. The helper checks
+   the actual container names against the Compose v2 convention before
+   switching. Keep compatibility naming disabled. The VM checks the homepage
    digest, REST health and a gRPC-Web ListTags call through local HTTPS.
    Only one approval worker runs at a time. A failed VM check restores the
-   prior config. A failed public check tells the VM to roll back as well.
+   prior release. A failed public check tells the VM to roll back as well.
 5. Successful public checks allow the old API to drain for 30 seconds before
    cleanup. Very long requests can still be interrupted. The checkout then
    advances by fast-forward. Workflow-only releases verify the running site
    without replacing its processes.
 
-The web directories and live Caddyfile survive a container restart in its
-writable layer. Recreating that container discards them. Avoid Compose
-reconciliation, volume pruning and manual pulls during normal releases.
+The first switch from an older Caddyfile and changes to edge policy still
+require a reload. A fresh TLS connection can be reset during a reload even
+with the same certificate. Routine switches, rollbacks and confirmation
+keep the HTTPS listeners open. Confirmation replaces only `version.json`.
+The release directories, web roots and live Caddyfile survive a restart in
+the container's writable layer. Recreating that container discards them.
+Avoid Compose reconciliation, volume pruning and manual pulls during
+normal releases.
 The certificate volume must survive maintenance.
 
 ## Checks and recovery
 
 Run `python3 scripts/test-release.py` to exercise the switch with a private
 local CA, disposable Compose projects and stand-ins for the app and database.
-Production credentials and public certificates are not used.
+The test includes 20 extra blue/green switches, rejects routine reloads
+and requires zero failed probe rounds. It uses no production credentials
+or public certificates.
 
 On the VM, inspect the active config and status from the repository root.
 
 ```sh
-docker compose -f compose.yaml -f compose.prod.yaml exec -T front-end head -1 /etc/caddy/Caddyfile
+docker compose -f compose.yaml -f compose.prod.yaml exec -T front-end \
+  sh -ec 'cat /etc/caddy/current/state /etc/caddy/current/version.json'
 docker compose ls
 curl -fsS https://api.san11pk.org/v1/healthz
 ```

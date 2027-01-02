@@ -19,6 +19,7 @@ BASE = ['docker', 'compose', '-f', 'compose.yaml', '-f', 'compose.prod.yaml']
 API = ['back-end', 'gateway', 'envoy']
 WORKER = 'auto-approval'
 CONFIG = '/etc/caddy/Caddyfile'
+STABLE = '# release selector v1\n'
 DOMAIN = 'san11pk.org'
 
 
@@ -117,6 +118,10 @@ def detach(slot):
     network = f'{PROJECT}-{slot}_default'
     if network in output('docker', 'network', 'ls', '--format', '{{.Name}}').splitlines():
         members = json.loads(output('docker', 'network', 'inspect', network))[0]['Containers']
+        # Close upstream keep-alive connections while the edge can still
+        # receive FIN. Otherwise a re-created slot can inherit stale sockets.
+        if EDGE in (members or {}) and (root / 'compose.release.yaml').exists():
+            run(*api_compose(slot), 'stop', '-t', str(STOP_SECONDS), 'gateway', 'envoy')
         for cid in (EDGE, DB, service(BASE, 'envoy')):
             if cid in members:
                 run('docker', 'network', 'disconnect', network, cid)
@@ -163,11 +168,78 @@ def edge(*args, **kw):
     return run('docker', 'exec', '-i', EDGE, *args, **kw)
 
 
-def route(template, root, app):
-    # Use container names: the edge may be attached to both private networks.
-    return (template.replace('root * /srv', f'root * {root}')
-            .replace('reverse_proxy gateway:', f'reverse_proxy {hostname(app, "gateway")}:')
-            .replace('reverse_proxy envoy:', f'reverse_proxy {hostname(app, "envoy")}:'))
+def check_upstreams(slot, app):
+    # Compose v2 gives every slot a distinct, stable DNS name. Do not switch
+    # if the host uses a different naming scheme (e.g. compatibility mode).
+    prefix = PROJECT if slot == 'legacy' else f'{PROJECT}-{slot}'
+    for name in ('gateway', 'envoy'):
+        require(hostname(app, name) == f'{prefix}-{name}-1', 'Unexpected Compose hostname')
+
+
+def stable_config(template):
+    # Only legacy <-> blue and blue <-> green transitions are possible. Blue
+    # is the default so just one marker changes on either transition. A request
+    # spanning the rename always resolves to one of the two live upstreams.
+    require(re.fullmatch('[a-z0-9][a-z0-9_-]*', PROJECT), 'Invalid Compose project')
+    selector = """(release_upstreams) {
+    vars upstream PROJECT-blue
+    @green file {
+        root /etc/caddy/current
+        try_files green
+    }
+    vars @green upstream PROJECT-green
+    @legacy file {
+        root /etc/caddy/current
+        try_files legacy
+    }
+    vars @legacy upstream PROJECT
+}
+
+""".replace('PROJECT', PROJECT)
+    version = """    redir /version /assets/version.html 302
+    handle /version.json {
+        root * /etc/caddy/current
+        header Content-Type application/json
+        header Cache-Control "no-store"
+        file_server
+    }
+"""
+    site = '{$DOMAIN} {\n'
+    require(template.count('\n' + site) == 1, 'Missing production site block')
+    for host in ('{$DOMAIN}', 'api.{$DOMAIN}', 'api.{$DOMAIN}:8090', 'http://{$DOMAIN}:8081'):
+        marker = '\n' + host + ' {\n'
+        require(template.count(marker) == 1, 'Unexpected Caddy site block')
+        template = template.replace(marker, marker + '    import release_upstreams\n')
+    return STABLE + (template.replace('\n' + site, '\n' + selector + site + version)
+                     .replace('root * /srv', 'root * /etc/caddy/current/web')
+                     .replace('reverse_proxy gateway:', 'reverse_proxy {http.vars.upstream}-gateway-1:')
+                     .replace('reverse_proxy envoy:', 'reverse_proxy {http.vars.upstream}-envoy-1:'))
+
+
+def select_release(slot):
+    require(slot in ('release-a', 'release-b'), 'Invalid routing slot')
+    # Both links are on the same filesystem. Never unlink the live path.
+    edge('sh', '-ec', """
+        cd /etc/caddy
+        ln -sfn "$1" next-link
+        mv -Tf next-link current
+    """, 'select', slot)
+
+
+def stage_release(slot, sha, api, root, manifest):
+    require(slot in ('release-a', 'release-b') and api in ('blue', 'green', 'legacy'),
+            'Invalid release')
+    edge('sh', '-ec', """
+        cd /etc/caddy
+        test "$(readlink current || true)" != "$1"
+        rm -rf "$1"
+        mkdir "$1"
+        cd "$1"
+        ln -s "$4" web
+        touch "$3"
+        echo "# release $2 $3 $4" > state
+        cat > version.json
+    """, 'stage', slot, sha, api, root, input=manifest.encode())
 
 
 def reload_edge(config):
@@ -239,6 +311,8 @@ def probe_tags(command, origin):
 
 
 def state_from(config):
+    if config.startswith(STABLE):
+        config = edge('cat', '/etc/caddy/current/state', capture=True).decode()
     marker = re.match(r'# release ([0-9a-f]{40}) (legacy|blue|green) (/srv|/web-blue|/web-green)\n', config)
     if marker:
         return marker.groups()
@@ -250,9 +324,7 @@ def active_config():
     return edge('cat', CONFIG, capture=True).decode()
 
 
-def versioned(config, sha, digest):
-    # Bind this manifest to the actual routes. Reloading the old Caddy config
-    # on a failed verification also restores the old manifest atomically.
+def version_manifest(sha, digest):
     run_id = os.getenv('GITHUB_RUN_ID', '')
     require(not run_id or run_id.isdigit(), 'Invalid run ID')
     subjects = output('git', 'log', '--first-parent', '-25', '--format=%s', sha).splitlines()
@@ -261,21 +333,11 @@ def versioned(config, sha, digest):
         match = re.search(r'(?:^Merge pull request #([0-9]+) |\(#([0-9]+)\)$)', title)
         if match:
             prs.append(int(match[1] or match[2]))
-    manifest = json.dumps({
+    return json.dumps({
         'sha': sha, 'runId': run_id, 'indexSha256': digest,
         'switchedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         'status': 'verifying', 'recentPRs': prs[:8],
     }, separators=(',', ':'))
-    block = """    redir /version /assets/version.html 302
-    handle /version.json {
-        header Content-Type application/json
-        header Cache-Control "no-store"
-        respond `%s`
-    }
-""" % manifest
-    marker = '{$DOMAIN} {\n'
-    require(marker in config, 'Missing production site block')
-    return config.replace(marker, marker + block, 1)
 
 
 def deploy(sha):
@@ -301,28 +363,44 @@ def deploy(sha):
     else:
         new_root = root
         digest = edge('sha256sum', root + '/index.html', capture=True).decode().split()[0]
-    old_app = app = api_compose(api)
-    new_api = api
+    config = stable_config(template)
+    current = None
+    if old.startswith(STABLE):
+        current = edge('readlink', '/etc/caddy/current', capture=True).decode().strip()
+        require(current in ('release-a', 'release-b'), 'Unknown live routing slot')
+    target = 'release-b' if current == 'release-a' else 'release-a'
+    old_app = api_compose(api)
+    check_upstreams(api, old_app)
+    new_api = other(api) if update_api else api
     if update_api:
-        new_api = other(api)
-        if api == 'legacy':
-            # Pin original upstream names before attaching a second Compose DNS zone.
-            old = route(old, root, old_app)
-            reload_edge(old)
+        if api == 'legacy' and not current:
+            # Pin base DNS before attaching a second network on an initial API deploy.
+            pinned = (old.replace('reverse_proxy gateway:', f'reverse_proxy {PROJECT}-gateway-1:')
+                      .replace('reverse_proxy envoy:', f'reverse_proxy {PROJECT}-envoy-1:'))
+            if pinned != old:
+                reload_edge(pinned)
+                old = pinned
         try:
             app = prepare_api(sha, new_api)
+            check_upstreams(new_api, app)
         except BaseException:
             detach(new_api)
             raise
-    new = f'# release {sha} {new_api} {new_root}\n' + route(template, new_root, app)
-    new = versioned(new, sha, digest)
-    backup = {'sha': sha, 'config': old, 'old_api': api, 'new_api': new_api}
+    backup = {'sha': sha, 'config': old, 'current': current, 'reload': config != old,
+              'old_api': api, 'new_api': new_api}
     pending = STATE / 'pending.json'
     staged = pending.with_suffix('.tmp')
     staged.write_text(json.dumps(backup))
     staged.replace(pending)
     try:
-        reload_edge(new)
+        stage_release(target, sha, new_api, new_root, version_manifest(sha, digest))
+        # Apply an updated policy before exposing the candidate. On the first
+        # migration the old config ignores the link until the initial reload.
+        if current and backup['reload']:
+            reload_edge(config)
+        select_release(target)
+        if not current:
+            reload_edge(config)
         retry(lambda: verify(digest, sha), 5)
         if update_api:
             run(*old_app, 'stop', WORKER)
@@ -336,7 +414,13 @@ def deploy(sha):
 
 
 def restore(backup):
-    reload_edge(backup['config'])
+    if backup['current']:
+        select_release(backup['current'])
+    if backup['reload']:
+        reload_edge(backup['config'])
+    if not backup['current']:
+        # The pre-migration config is back. Allow a fresh first deployment.
+        edge('sh', '-ec', 'rm -f /etc/caddy/current')
     if backup['old_api'] != backup['new_api']:
         run(*api_compose(backup['new_api']), 'stop', WORKER)
         run(*api_compose(backup['old_api']), 'start', WORKER)
@@ -374,9 +458,11 @@ def finish(sha, success):
             else:
                 detach(backup['old_api'])
         run('git', 'merge', '--ff-only', sha)
-        config = active_config()
-        if '"status":"verifying"' in config:
-            reload_edge(config.replace('"status":"verifying"', '"status":"verified"', 1))
+        edge('sh', '-ec', """
+            cd /etc/caddy/current
+            sed 's/"status":"verifying"/"status":"verified"/' version.json > next.json
+            mv -f next.json version.json
+        """)
     pending.unlink()
 
 
