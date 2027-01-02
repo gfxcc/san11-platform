@@ -3,6 +3,8 @@ from typing import Optional
 
 import attrs
 
+from core.rich_text import editor_html
+
 from core.models.base import (Attrib, DatetimeAttrib, InitModel, IntAttrib,
                                 ListOptions, ModelBase, StrAttrib)
 from models.model_reply import ModelReply
@@ -23,7 +25,7 @@ class ModelComment(Likeable, TrackLifecycle, ModelBase[pb.Comment]):
     name: str = StrAttrib()
     author_id: int = IntAttrib()
     # TODO: rename to content
-    text: str = StrAttrib()
+    text: str = StrAttrib(proto_converter=editor_html)
     create_time: datetime.datetime = DatetimeAttrib()
     update_time: datetime.datetime = DatetimeAttrib()
     index: int = IntAttrib()

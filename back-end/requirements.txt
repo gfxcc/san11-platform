@@ -19,3 +19,5 @@ boto3
 html2text
 Pillow
 requests
+# HTML5 parser + allowlist for editor content (supports Python 3.8)
+nh3==0.3.2

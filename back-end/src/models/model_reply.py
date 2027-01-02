@@ -2,6 +2,8 @@ import datetime
 
 import attrs
 
+from core.rich_text import editor_html
+
 from core.models.base import (Attrib, DatetimeAttrib, InitModel, IntAttrib,
                                 ModelBase, StrAttrib)
 from models.plugins.tracklifecycle import TrackLifecycle
@@ -21,7 +23,7 @@ class ModelReply(Likeable, TrackLifecycle, ModelBase[pb.Reply]):
     name: str = StrAttrib()
     author_id: int = IntAttrib()
     # TODO: rename to content
-    text: str = StrAttrib()
+    text: str = StrAttrib(proto_converter=editor_html)
     create_time: datetime.datetime = DatetimeAttrib()
     update_time: datetime.datetime = DatetimeAttrib()
 

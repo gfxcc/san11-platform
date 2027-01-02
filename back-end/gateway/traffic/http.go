@@ -37,6 +37,7 @@ func Register(mux *runtime.ServeMux, file string, admin AdminCheck) {
 		return
 	}
 	h := &handler{store: s, admin: admin}
+	mux.HandlePath("POST", "/_traffic/csp", new(cspSampler).receive)
 	mux.HandlePath("POST", "/_traffic/view", h.view)
 	mux.HandlePath("GET", "/_traffic/report", h.report)
 }
