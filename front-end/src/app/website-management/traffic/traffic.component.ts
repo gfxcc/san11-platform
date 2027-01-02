@@ -1,9 +1,11 @@
 /// <reference lib="es2021.intl" />
+import { DownloadDay, DownloadsComponent } from './downloads.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 
 interface Day { day: string; views: number; visitors: number; }
 interface TrafficReport {
+  downloads?: DownloadDay[] | null;
   today: string;
   days: Day[];
   visitors: number;
@@ -21,7 +23,7 @@ const names: Record<string, string> = {
 
 @Component({
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DownloadsComponent],
   selector: 'app-traffic',
   templateUrl: './traffic.component.html',
   styleUrls: ['./traffic.component.css']

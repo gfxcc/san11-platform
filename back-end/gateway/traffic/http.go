@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"net/netip"
+	"os"
 	"regexp"
 	"strings"
 	"sync"
@@ -110,11 +111,13 @@ func (h *handler) report(w http.ResponseWriter, r *http.Request, _ map[string]st
 		w.WriteHeader(http.StatusForbidden)
 		return
 	}
-	data, err := h.read(ctx, time.Now())
+	now := time.Now()
+	data, err := h.read(ctx, now)
 	if err != nil {
 		w.WriteHeader(http.StatusServiceUnavailable)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
+	data.Downloads = readDownloads(ctx, os.Getenv("DOWNLOAD_DB"), now)
 	json.NewEncoder(w).Encode(data)
 }

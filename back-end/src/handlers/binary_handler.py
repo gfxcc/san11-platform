@@ -22,6 +22,7 @@ from models.model_package import ModelPackage
 from handlers.content_access import require_visible
 from core.errors.validation import require_permission
 from integrations.stats.statistic import Statistic
+from integrations.stats.downloads import record_download
 from core.size_util import human_readable
 from core.time_util import get_now
 
@@ -55,6 +56,7 @@ class BinaryHandler(HandlerBase):
                 raise ResourceExhausted(
                     message=f'工具存储空间 {PACKAGE_SIZE_LIMIT/1024/1024/1024}GB 已用完，请考虑删除历史版本.')
 
+            binary.size_bytes = file_size
             binary.size = human_readable(
                 precision=2, byte=file_size)
             canonical_uri = generate_binary_canonical_uri(parent, binary)
@@ -127,4 +129,6 @@ class BinaryHandler(HandlerBase):
             filename = f'{package.package_name}-{binary.version}{file.ext}'
             binary.file.url = get_file_server(
                 FileServerType(file.server)).get_url(BucketClass.REGULAR, file.uri, filename)
+        if (binary.file and binary.file.url) or binary.cloud_disk_file or getattr(binary, 'download_method', ''):
+            record_download(binary, getattr(handler_context, 'source', 'other'))
         return binary

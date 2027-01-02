@@ -1,0 +1,48 @@
+<article aria-labelledby="download-title">
+  <header>
+    <h3 id="download-title">下载流量与费用</h3>
+    <span class="alert" *ngIf="current?.alert">今日流量已触发提醒</span>
+    <span class="status" *ngIf="!current?.alert">仅监测 · 不限流</span>
+  </header>
+  <p *ngIf="!rows">暂时无法读取下载统计。访问统计仍可正常查看。</p>
+  <p *ngIf="rows && !rows.length">尚无下载记录。首次发放下载链接后，这里会显示用量。</p>
+  <ng-container *ngIf="rows?.length">
+    <div class="columns">
+      <section>
+        <div class="metrics">
+          <div>今日站内文件<strong>{{(current?.bytes || 0) / gib | number:'1.0-2'}} <small>GiB</small></strong></div>
+          <div>今日预估费用<strong>{{validRate ? (((current?.bytes || 0) / gib * rate) | currency:'USD') : '—'}}</strong></div>
+        </div>
+        <label>参考单价 <input type="number" min="0" max="100" step="0.01" [(ngModel)]="rate"> 美元 / GiB</label>
+        <p *ngIf="!validRate" role="alert">请输入 0 到 100 之间的单价。</p>
+      </section>
+      <section>
+        <div class="line">近 30 天 · 链接来源 <b>{{total | number}} 次</b></div>
+        <div class="bar" aria-hidden="true">
+          <i *ngFor="let s of sources" [style.width.%]="total ? 100 * s.count / total : 0"></i>
+        </div>
+        <div class="legend">
+          <div *ngFor="let s of sources"><span>{{s.label}}</span><b>{{s.count | number}}</b></div>
+        </div>
+      </section>
+    </div>
+    <p>按发出的站内文件链接均完整下载一次估算。单价为可调示例，未扣免费额度。网盘和未知大小仅计次数，实际费用以云账单为准。</p>
+    <details>
+      <summary>每日下载明细与提醒规则</summary>
+      <p>每天首次达到 10 GiB，或达到 1 GiB 且超过过去 7 天有记录日均值的 3 倍时，给管理员发站内提醒。计算均值至少需要 3 天记录。</p>
+      <div class="scroll" tabindex="0" aria-label="每日链接发放和费用表，可横向滚动">
+        <table>
+          <thead><tr><th>日期</th><th>网站</th><th>Gateway</th><th>其他</th><th>外链</th><th>大小未知</th><th>按旧标签估算</th><th>GiB</th><th>预估费用</th></tr></thead>
+          <tbody><tr *ngFor="let row of rows">
+            <td>{{row.day}} <span *ngIf="row.alert" class="flag">提醒</span></td>
+            <td>{{row.web | number}}</td><td>{{row.gateway | number}}</td><td>{{row.other | number}}</td>
+            <td>{{row.external | number}}</td><td>{{row.unknown | number}}</td><td>{{row.estimated | number}}</td>
+            <td>{{row.bytes / gib | number:'1.0-3'}}</td>
+            <td>{{validRate ? ((row.bytes / gib * rate) | currency:'USD') : '—'}}</td>
+          </tr></tbody>
+        </table>
+      </div>
+      <p>外链、大小未知和旧标签均已计入前三列来源。旧版文件只有显示大小，可能存在偏差。</p>
+    </details>
+  </ng-container>
+</article>

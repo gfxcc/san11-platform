@@ -11,8 +11,11 @@ networks:
 # inherited depends_on and ports before passing the model to create/start.
 services:
   back-end:
+    environment:
+      DOWNLOAD_DB: /var/lib/san11-downloads/daily.db
     networks: [default, egress]
     volumes:
+      - ../download-metrics:/var/lib/san11-downloads
       - ./back-end/src:/app:ro
       - ./back-end/utils:/utils:ro
       - ${CREDENTIALS_DIR:?}:/credentials:ro
@@ -24,7 +27,9 @@ services:
     # Both release slots resolve this to the same directory, outside blue/green.
     volumes:
       - ../traffic:/var/lib/san11-traffic
+      - ../download-metrics:/var/lib/san11-downloads:ro
     environment:
+      DOWNLOAD_DB: /var/lib/san11-downloads/daily.db
       TRAFFIC_DB: /var/lib/san11-traffic/views.db
   auto-approval:
     networks: [default, egress]

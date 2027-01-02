@@ -164,6 +164,9 @@ class ModelBinary(TrackLifecycle, ModelBase[pb.Binary]):
         proto_converter=LegacyDatetimeProtoConverter(),
     )
 
+    # Internal metadata only. Legacy rows have no exact byte count.
+    size_bytes: int = IntAttrib(is_proto_field=False, default=0)
+
     def remove_resource(self) -> None:
         logger.debug(f'Remove resource of {self.name}: {self}')
         if self.file:
